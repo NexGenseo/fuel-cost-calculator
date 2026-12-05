@@ -1,0 +1,36 @@
+import type { Metadata } from "next";
+import { Inter, JetBrains_Mono } from "next/font/google";
+import "./globals.css";
+import { SITE_CONFIG } from "@/lib/seo/site";
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const jetbrains = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-jetbrains",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: `${SITE_CONFIG.name} — Fuel Consumption Calculator: L/100km, km/L, MPG & Cost`,
+  description:
+    "Free fuel consumption calculator for L/100km, km/L, and MPG. Estimate trip costs, full-tank range, CO2 emissions, and compare vehicles in your browser.",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en" className={`${inter.variable} ${jetbrains.variable}`} suppressHydrationWarning>
+      <body>{children}</body>
+    </html>
+  );
+}

@@ -1,0 +1,71 @@
+"use client";
+
+import * as React from "react";
+
+export interface SegmentedOption<T extends string> {
+  value: T;
+  label: string;
+}
+
+export interface SegmentedControlProps<T extends string> {
+  options: ReadonlyArray<SegmentedOption<T>>;
+  value: T;
+  onChange: (value: T) => void;
+  ariaLabel: string;
+  size?: "sm" | "md";
+  className?: string;
+}
+
+export function SegmentedControl<T extends string>({
+  options,
+  value,
+  onChange,
+  ariaLabel,
+  size = "md",
+  className = "",
+}: SegmentedControlProps<T>) {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const currentIndex = options.findIndex((o) => o.value === value);
+    if (currentIndex === -1) return;
+
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+      e.preventDefault();
+      const next = options[(currentIndex + 1) % options.length];
+      if (next) onChange(next.value);
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const prev = options[(currentIndex - 1 + options.length) % options.length];
+      if (prev) onChange(prev.value);
+    }
+  };
+
+  const pad = size === "sm" ? "px-2.5 py-1 text-xs min-h-[30px]" : "px-3 py-1.5 text-xs min-h-[36px]";
+
+  return (
+    <div
+      role="group"
+      aria-label={ariaLabel}
+      onKeyDown={handleKeyDown}
+      className={`inline-flex flex-wrap items-center gap-0.5 rounded-[var(--r-pill)] border border-[var(--line)] bg-[var(--surface-2)] p-0.5 ${className}`}
+    >
+      {options.map((opt) => {
+        const selected = opt.value === value;
+        return (
+          <button
+            key={opt.value}
+            type="button"
+            aria-pressed={selected}
+            onClick={() => onChange(opt.value)}
+            className={`font-mono cursor-pointer rounded-[var(--r-pill)] font-medium transition-colors duration-150 ${pad} ${
+              selected
+                ? "bg-[var(--ink)] text-[var(--surface)]"
+                : "text-[var(--muted)] hover:text-[var(--ink)]"
+            }`}
+          >
+            {opt.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
