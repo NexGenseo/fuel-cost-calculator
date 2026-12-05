@@ -20,6 +20,10 @@ const PAGE_DESC =
 export const metadata: Metadata = {
   title: PAGE_TITLE,
   description: PAGE_DESC,
+  robots: {
+    index: false,
+    follow: false,
+  },
   alternates: {
     canonical: PAGE_URL,
   },
