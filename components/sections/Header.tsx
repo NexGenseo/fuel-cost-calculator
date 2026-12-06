@@ -42,55 +42,53 @@ export function Header() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 w-full">
-      {/* Subtle top-edge lavender strip connecting both wings */}
-      <div className="h-1.5 w-full bg-[var(--surface-2)]" aria-hidden="true" />
-
-      <div className="flex w-full items-start justify-between">
-        {/* Left curved wing (docked top-left, rounded bottom-right) */}
-        <div className="rounded-br-[28px] border-b border-e border-[var(--line)] bg-[var(--surface)] ps-4 pe-6 py-3 shadow-[0_6px_22px_rgba(108,59,244,0.10)] sm:ps-6 sm:pe-8">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2.5 text-[var(--ink)] no-underline transition hover:opacity-90"
+    <header className="sticky top-0 z-40 bg-[color-mix(in_srgb,var(--paper)_88%,transparent)] backdrop-blur-md">
+      <div className="container-app flex h-16 items-center justify-between gap-4">
+        {/* Left floating brand pill */}
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2.5 rounded-[var(--r-pill)] border border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-[var(--ink)] shadow-[var(--shadow-card)] no-underline transition hover:border-[var(--accent)]"
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+            className="shrink-0"
           >
-            <svg
-              width="26"
-              height="26"
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
-              className="shrink-0"
-            >
-              <rect width="24" height="24" rx="8" fill="var(--accent)" />
-              <path
-                d="M6.5 15.5a5.5 5.5 0 1 1 11 0"
-                stroke="var(--accent-ink)"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-              <path
-                d="M12 12l3.2-3.2"
-                stroke="var(--secondary)"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-              />
-              <circle cx="12" cy="12" r="1.6" fill="var(--accent-ink)" />
-            </svg>
-            <span className="font-heading text-base font-extrabold tracking-tight sm:text-lg">
-              {SITE_CONFIG.name}
-            </span>
-          </Link>
-        </div>
+            <rect width="24" height="24" rx="7" fill="var(--accent)" />
+            <path
+              d="M6.5 15.5a5.5 5.5 0 1 1 11 0"
+              stroke="var(--accent-ink)"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+            <path
+              d="M12 12l3.2-3.2"
+              stroke="var(--secondary)"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+            <circle cx="12" cy="12" r="1.6" fill="var(--accent-ink)" />
+          </svg>
+          <span className="font-heading text-base font-extrabold tracking-tight">
+            {SITE_CONFIG.name}
+          </span>
+        </Link>
 
-        {/* Right curved wing (docked top-right, rounded bottom-left) */}
-        <div className="flex items-center gap-3 rounded-bl-[28px] border-b border-s border-[var(--line)] bg-[var(--surface)] ps-6 pe-4 py-2.5 shadow-[0_6px_22px_rgba(108,59,244,0.10)] sm:ps-8 sm:pe-6">
-          <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
+        {/* Right floating nav pill + theme toggle */}
+        <div className="flex items-center gap-2">
+          <nav
+            aria-label="Primary"
+            className="hidden items-center gap-1 rounded-[var(--r-pill)] border border-[var(--line)] bg-[var(--surface)] p-1.5 shadow-[var(--shadow-card)] lg:flex"
+          >
             {navLinks.map((link) =>
               link.href.startsWith("#") ? (
                 <a
                   key={link.href}
                   href={link.href}
-                  className="rounded-[var(--r-pill)] px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wide text-[var(--ink)] transition hover:bg-[var(--surface-2)] hover:text-[var(--accent)]"
+                  className="rounded-[var(--r-pill)] px-3.5 py-1.5 text-xs font-bold uppercase tracking-wide text-[var(--ink-2)] transition hover:bg-[var(--surface-2)] hover:text-[var(--accent)]"
                 >
                   {link.label}
                 </a>
@@ -99,10 +97,10 @@ export function Header() {
                   key={link.href}
                   href={link.href}
                   aria-current={link.active ? "page" : undefined}
-                  className={`rounded-[var(--r-pill)] px-4 py-1.5 text-xs font-extrabold uppercase tracking-wide transition ${
+                  className={`rounded-[var(--r-pill)] px-3.5 py-1.5 text-xs font-bold uppercase tracking-wide transition ${
                     link.active
-                      ? "bg-[var(--accent)] text-[var(--accent-ink)] shadow-sm"
-                      : "text-[var(--ink)] hover:bg-[var(--surface-2)] hover:text-[var(--accent)]"
+                      ? "bg-[var(--accent)] text-[var(--accent-ink)]"
+                      : "text-[var(--ink-2)] hover:bg-[var(--surface-2)] hover:text-[var(--accent)]"
                   }`}
                 >
                   {link.label}
@@ -111,24 +109,16 @@ export function Header() {
             )}
           </nav>
 
-          <span className="hidden h-5 w-px bg-[var(--line)] lg:block" aria-hidden="true" />
-
           <button
             type="button"
             onClick={toggleTheme}
             aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[var(--r-pill)] border border-[var(--line)] bg-[var(--surface-2)]/70 px-3 text-xs font-bold text-[var(--ink)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[var(--r-pill)] border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] shadow-[var(--shadow-card)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
           >
             {theme === "dark" ? (
-              <>
-                <Sun className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Light</span>
-              </>
+              <Sun className="h-4 w-4" aria-hidden="true" />
             ) : (
-              <>
-                <Moon className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Dark</span>
-              </>
+              <Moon className="h-4 w-4" aria-hidden="true" />
             )}
           </button>
 
@@ -138,7 +128,7 @@ export function Header() {
             aria-expanded={menuOpen}
             aria-controls="mobile-nav-drawer"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
-            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[var(--r-pill)] border border-[var(--line)] bg-[var(--surface-2)]/70 text-[var(--ink)] transition hover:border-[var(--accent)] lg:hidden"
+            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[var(--r-pill)] border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] shadow-[var(--shadow-card)] transition hover:border-[var(--accent)] lg:hidden"
           >
             {menuOpen ? (
               <X className="h-4 w-4" aria-hidden="true" />
@@ -153,7 +143,7 @@ export function Header() {
         <nav
           id="mobile-nav-drawer"
           aria-label="Mobile navigation"
-          className="border-b border-[var(--line)] bg-[var(--surface)] px-4 py-3 shadow-[var(--shadow-card)] lg:hidden"
+          className="border-t border-[var(--line)] bg-[var(--surface)] px-4 py-3 shadow-[var(--shadow-card)] lg:hidden"
         >
           <ul className="flex flex-col gap-1">
             {navLinks.map((link) => (
@@ -173,7 +163,7 @@ export function Header() {
                     onClick={() => setMenuOpen(false)}
                     className={`block rounded-[var(--r-control)] px-3 py-2 text-sm font-bold ${
                       link.active
-                        ? "bg-[var(--accent)] text-[var(--accent-ink)]"
+                        ? "bg-[var(--surface-2)] text-[var(--accent)]"
                         : "text-[var(--ink)] hover:bg-[var(--surface-2)] hover:text-[var(--accent)]"
                     }`}
                   >
