@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Calculator, Car, Coins, Gauge, Lock } from "lucide-react";
 import { SITE_CONFIG } from "@/lib/seo/site";
-import { HeroCarVisual } from "@/components/hero/HeroCarVisual";
 
 export function FuelCostHero() {
   return (
@@ -51,7 +50,15 @@ export function FuelCostHero() {
         {/* Right: Exact same hero car image card */}
         <div className="flex justify-center lg:justify-end">
           <div className="relative w-full max-w-[480px] overflow-hidden rounded-[24px] border border-[var(--line)] bg-[#ffffff] shadow-[var(--shadow-card)]">
-            <HeroCarVisual />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/hero-car.webp"
+              alt="White sedan car with fuel efficiency and cost trend icons"
+              width={960}
+              height={640}
+              fetchPriority="high"
+              className="aspect-[3/2] h-auto w-full object-cover"
+            />
           </div>
         </div>
       </div>
