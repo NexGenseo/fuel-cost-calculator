@@ -4,8 +4,8 @@ import { SITE_CONFIG } from "@/lib/seo/site";
 
 export function FuelCostHero() {
   return (
-    <section id="top" className="container-app pb-4 pt-6 sm:pb-6 sm:pt-10">
-      <div className="grid items-center gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10">
+    <section id="top" className="container-app pb-4 pt-4 sm:pb-6 sm:pt-10">
+      <div className="grid items-center gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10">
         {/* Left: Exact same structure as Hero.tsx, updated text & CTAs for Fuel Cost */}
         <div className="space-y-4">
           <div className="space-y-2">
@@ -29,17 +29,17 @@ export function FuelCostHero() {
             Auto-tuned to your units and currency, running locally in your browser.
           </p>
 
-          <div className="flex flex-wrap items-center gap-3 pt-1">
+          <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
             <a
               href="#calculator"
-              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[var(--r-pill)] bg-[var(--accent)] px-6 py-2.5 text-sm font-bold text-[var(--accent-ink)] shadow-[var(--shadow-pop)] transition hover:-translate-y-px hover:bg-[var(--accent-hover)]"
+              className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[var(--r-pill)] bg-[var(--accent)] px-6 py-2.5 text-sm font-bold text-[var(--accent-ink)] shadow-[var(--shadow-pop)] transition hover:-translate-y-px hover:bg-[var(--accent-hover)] sm:w-auto"
             >
               Calculate now
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
             <Link
               href="/fuel-consumption-calculator"
-              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[var(--r-pill)] border border-[var(--line)] bg-[var(--surface-2)] px-5 py-2.5 text-sm font-bold text-[var(--accent)] transition hover:-translate-y-px hover:border-[var(--accent)]"
+              className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[var(--r-pill)] border border-[var(--line)] bg-[var(--surface-2)] px-5 py-2.5 text-sm font-bold text-[var(--accent)] transition hover:-translate-y-px hover:border-[var(--accent)] sm:w-auto"
             >
               <Gauge className="h-4 w-4" aria-hidden="true" />
               Fuel consumption

@@ -53,7 +53,7 @@ export default function FuelConsumptionCalculatorPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
+    <div className="min-h-screen overflow-x-clip bg-[var(--paper)] text-[var(--ink)]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

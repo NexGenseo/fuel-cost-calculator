@@ -157,7 +157,7 @@ export function GasBudgetTab({
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
-      <div className="space-y-4">
+      <div className="min-w-0 space-y-4">
         <div className="space-y-2">
           <Input
             id="gb-budget"

@@ -47,7 +47,7 @@ export function Header() {
         {/* Left floating brand pill */}
         <Link
           href="/"
-          className="inline-flex items-center gap-2.5 rounded-[var(--r-pill)] border border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-[var(--ink)] shadow-[var(--shadow-card)] no-underline transition hover:border-[var(--accent)]"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--r-pill)] border border-[var(--line)] bg-[var(--surface)] px-3.5 py-1.5 text-[var(--ink)] shadow-[var(--shadow-card)] no-underline transition hover:border-[var(--accent)] sm:gap-2.5 sm:px-4 sm:py-2"
         >
           <svg
             width="22"
@@ -113,7 +113,7 @@ export function Header() {
             type="button"
             onClick={toggleTheme}
             aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[var(--r-pill)] border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] shadow-[var(--shadow-card)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[var(--r-pill)] border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] shadow-[var(--shadow-card)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] sm:h-10 sm:w-10"
           >
             {theme === "dark" ? (
               <Sun className="h-4 w-4" aria-hidden="true" />
@@ -128,7 +128,7 @@ export function Header() {
             aria-expanded={menuOpen}
             aria-controls="mobile-nav-drawer"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
-            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[var(--r-pill)] border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] shadow-[var(--shadow-card)] transition hover:border-[var(--accent)] lg:hidden"
+            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[var(--r-pill)] border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] shadow-[var(--shadow-card)] transition hover:border-[var(--accent)] lg:hidden sm:h-10 sm:w-10"
           >
             {menuOpen ? (
               <X className="h-4 w-4" aria-hidden="true" />

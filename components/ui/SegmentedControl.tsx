@@ -46,7 +46,7 @@ export function SegmentedControl<T extends string>({
       role="group"
       aria-label={ariaLabel}
       onKeyDown={handleKeyDown}
-      className={`inline-flex flex-wrap items-center gap-0.5 rounded-[var(--r-pill)] border border-[var(--line)] bg-[var(--surface-2)] p-0.5 ${className}`}
+      className={`inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-[var(--r-pill)] border border-[var(--line)] bg-[var(--surface-2)] p-0.5 touch-pan-x ${className}`}
     >
       {options.map((opt) => {
         const selected = opt.value === value;
@@ -56,7 +56,7 @@ export function SegmentedControl<T extends string>({
             type="button"
             aria-pressed={selected}
             onClick={() => onChange(opt.value)}
-            className={`font-mono cursor-pointer rounded-[var(--r-pill)] font-medium transition-colors duration-150 ${pad} ${
+            className={`font-mono shrink-0 cursor-pointer whitespace-nowrap rounded-[var(--r-pill)] font-medium transition-colors duration-150 ${pad} ${
               selected
                 ? "bg-[var(--ink)] text-[var(--surface)]"
                 : "text-[var(--muted)] hover:text-[var(--ink)]"

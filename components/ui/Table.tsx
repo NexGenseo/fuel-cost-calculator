@@ -16,7 +16,7 @@ export interface TableProps<T> {
 
 export function Table<T>({ columns, rows, getRowKey, caption }: TableProps<T>) {
   return (
-    <div className="w-full overflow-x-auto border-y border-[var(--line)] bg-[var(--surface)]">
+    <div className="w-full max-w-full overflow-x-auto border-y border-[var(--line)] bg-[var(--surface)] touch-pan-x">
       <table className="w-full border-collapse text-start text-sm">
         {caption ? <caption className="sr-only">{caption}</caption> : null}
         <thead>
@@ -25,7 +25,7 @@ export function Table<T>({ columns, rows, getRowKey, caption }: TableProps<T>) {
               <th
                 key={col.key}
                 scope="col"
-                className={`font-mono px-3 py-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)] ${
+                className={`font-mono whitespace-nowrap px-3 py-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)] ${
                   col.align === "end" ? "text-end" : "text-start"
                 }`}
               >

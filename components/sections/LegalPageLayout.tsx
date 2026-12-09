@@ -61,7 +61,7 @@ export function LegalPageLayout({
   const jsonLdPayload = extraJsonLd ? [breadcrumbJsonLd, extraJsonLd] : breadcrumbJsonLd;
 
   return (
-    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
+    <div className="min-h-screen overflow-x-clip bg-[var(--paper)] text-[var(--ink)]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdPayload) }}
@@ -71,7 +71,7 @@ export function LegalPageLayout({
       <main id="top" className="container-app py-10 sm:py-14">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,720px)_1fr]">
           {/* Main reading column (~720px) */}
-          <article className="max-w-[720px] space-y-8">
+          <article className="min-w-0 max-w-[720px] space-y-8">
             <nav aria-label="Breadcrumb" className="no-print text-xs text-[var(--muted)]">
               <ol className="flex flex-wrap items-center gap-1.5">
                 <li>
