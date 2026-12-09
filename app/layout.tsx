@@ -32,6 +32,9 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // No non-essential cookies, analytics, or ads are active on this site.
+  // If enabled later, gate non-essential scripts behind NEXT_PUBLIC_ENABLE_ANALYTICS
+  // and render an equal-weight Accept/Reject consent banner before loading them.
   return (
     <html lang="en" className={`${inter.variable} ${jetbrains.variable}`} suppressHydrationWarning>
       <body>{children}</body>

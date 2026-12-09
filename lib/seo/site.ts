@@ -1,7 +1,23 @@
+const rawSiteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "").trim().replace(/\/+$/, "");
+const rawContactEmail = (process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "").trim();
+
+if (!rawContactEmail && typeof window === "undefined") {
+  console.warn(
+    "[site-config] NEXT_PUBLIC_CONTACT_EMAIL is not set. Contact sections will display 'Contact details are coming soon.'",
+  );
+}
+
 export const SITE_CONFIG = {
   name: "FuelMetric",
-  domain: "fuelmetric.app",
-  url: "https://fuelmetric.app",
-  tagline: "Fast, accurate fuel consumption, trip cost, range & vehicle comparison calculators.",
-  lastUpdated: "2026-12-05",
+  siteName: "Fuel Cost Calculator",
+  operator: "Jeffery",
+  url: rawSiteUrl,
+  contactEmail: rawContactEmail,
+  tagline: "Estimate trip fuel cost, gas budget distance, and fill-up cost in your browser.",
+  lastUpdated: new Date().toISOString().slice(0, 10),
 } as const;
+
+export function getCanonicalUrl(path: string): string {
+  const cleanPath = path.startsWith("/") ? path : `/${path}`;
+  return SITE_CONFIG.url ? `${SITE_CONFIG.url}${cleanPath}` : cleanPath;
+}
