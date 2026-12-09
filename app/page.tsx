@@ -13,7 +13,7 @@ import { Footer } from "@/components/sections/Footer";
 import { SITE_CONFIG } from "@/lib/seo/site";
 
 const PAGE_URL = `${SITE_CONFIG.url}/`;
-const PAGE_TITLE = `Fuel Cost Calculator: Gas Cost, Cost Per Mile & Fill-Up | ${SITE_CONFIG.name}`;
+const PAGE_TITLE = `Fuel Cost Calculator: Gas Cost, Cost Per Mile & Fill-Up`;
 const PAGE_DESC =
   "Free fuel cost calculator to estimate trip gas cost, cost per mile or km, gas budget distance, and tank fill-up cost in your browser.";
 

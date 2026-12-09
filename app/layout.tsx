@@ -18,7 +18,7 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: `${SITE_CONFIG.name} — Fuel Consumption Calculator: L/100km, km/L, MPG & Cost`,
+  title: `${SITE_CONFIG.siteName} — Gas Cost, Budget & Fuel Consumption`,
   description:
     "Free fuel consumption calculator for L/100km, km/L, and MPG. Estimate trip costs, full-tank range, CO2 emissions, and compare vehicles in your browser.",
   robots: {

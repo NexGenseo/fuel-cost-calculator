@@ -8,7 +8,7 @@ if (!rawContactEmail && typeof window === "undefined") {
 }
 
 export const SITE_CONFIG = {
-  name: "FuelMetric",
+  name: "Fuel Cost Calculator",
   siteName: "Fuel Cost Calculator",
   operator: "Jeffery",
   url: rawSiteUrl,
