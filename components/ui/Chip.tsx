@@ -32,10 +32,10 @@ export function Chip({
     <button
       type="button"
       aria-pressed={selected}
-      className={`${base} min-h-[36px] cursor-pointer ${
+      className={`${base} min-h-[36px] cursor-pointer transition-[transform,colors] duration-150 ${
         selected
           ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]"
-          : "border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--accent)]"
+          : "border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] hover:-translate-y-px hover:border-[var(--accent)]"
       } ${className}`}
       {...props}
     >

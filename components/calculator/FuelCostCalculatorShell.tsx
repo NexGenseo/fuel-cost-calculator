@@ -90,10 +90,11 @@ export function FuelCostCalculatorShell() {
         </div>
 
         <div
+          key={activeTab}
           id={`panel-${activeTab}`}
           role="tabpanel"
           aria-labelledby={`tab-${activeTab}`}
-          className="pt-1"
+          className="animate-fade-up pt-1"
         >
           {activeTab === "drive" ? (
             <DriveCostTab

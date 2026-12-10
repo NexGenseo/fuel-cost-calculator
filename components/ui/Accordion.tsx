@@ -62,7 +62,7 @@ export function Accordion({ items, defaultOpenId }: AccordionProps) {
                 id={`acc-panel-${item.id}`}
                 role="region"
                 aria-labelledby={`acc-btn-${item.id}`}
-                className="pb-4 text-sm leading-relaxed text-[var(--ink-2)]"
+                className="animate-fade-up pb-4 text-sm leading-relaxed text-[var(--ink-2)]"
               >
                 {item.answer}
               </div>

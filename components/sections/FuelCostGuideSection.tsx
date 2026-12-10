@@ -114,7 +114,7 @@ export function FuelCostGuideSection() {
 
             {/* Visual 1,000-mile comparison cards */}
             <div className="grid gap-4 sm:grid-cols-2">
-              <Card className="border-s-4 border-s-[var(--good)] bg-[var(--paper)]/60">
+              <Card interactive className="border-s-4 border-s-[var(--good)] bg-[var(--paper)]/60">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--muted)]">
                     32 MPG Car · 1,000 mi
@@ -129,7 +129,7 @@ export function FuelCostGuideSection() {
                 </p>
               </Card>
 
-              <Card className="border-s-4 border-s-[var(--high)] bg-[var(--paper)]/60">
+              <Card interactive className="border-s-4 border-s-[var(--high)] bg-[var(--paper)]/60">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--muted)]">
                     16 MPG Truck · 1,000 mi
@@ -414,7 +414,7 @@ export function FuelCostGuideSection() {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-3">
-              <Card className="border-t-4 border-t-[var(--accent)]">
+              <Card interactive className="border-t-4 border-t-[var(--accent)]">
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--accent)]">
                   <Calculator className="h-4 w-4" aria-hidden="true" />
                   Mode 1
@@ -429,7 +429,7 @@ export function FuelCostGuideSection() {
                 </p>
               </Card>
 
-              <Card className="border-t-4 border-t-[var(--secondary)]">
+              <Card interactive className="border-t-4 border-t-[var(--secondary)]">
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--secondary)]">
                   <DollarSign className="h-4 w-4" aria-hidden="true" />
                   Mode 2
@@ -443,7 +443,7 @@ export function FuelCostGuideSection() {
                 </p>
               </Card>
 
-              <Card className="border-t-4 border-t-[var(--ink)]">
+              <Card interactive className="border-t-4 border-t-[var(--ink)]">
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--ink)]">
                   <Fuel className="h-4 w-4" aria-hidden="true" />
                   Mode 3
@@ -820,7 +820,7 @@ export function FuelCostGuideSection() {
                 The U.S. Department of Energy (fueleconomy.gov) lists these effects:
               </p>
               <div className="grid gap-3 sm:grid-cols-2">
-                <Card padded={false} className="p-4">
+                <Card interactive padded={false} className="p-4">
                   <div className="flex items-center justify-between gap-2">
                     <strong className="text-sm text-[var(--ink)]">Speeding &amp; hard braking</strong>
                     <Badge tone="high">-15% to 40%</Badge>
@@ -830,7 +830,7 @@ export function FuelCostGuideSection() {
                   </p>
                 </Card>
 
-                <Card padded={false} className="p-4">
+                <Card interactive padded={false} className="p-4">
                   <div className="flex items-center justify-between gap-2">
                     <strong className="text-sm text-[var(--ink)]">Roof boxes</strong>
                     <Badge tone="average">-2% to 17%</Badge>
@@ -840,7 +840,7 @@ export function FuelCostGuideSection() {
                   </p>
                 </Card>
 
-                <Card padded={false} className="p-4">
+                <Card interactive padded={false} className="p-4">
                   <div className="flex items-center justify-between gap-2">
                     <strong className="text-sm text-[var(--ink)]">Extra weight</strong>
                     <Badge tone="average">~1% per 100 lb</Badge>
@@ -850,7 +850,7 @@ export function FuelCostGuideSection() {
                   </p>
                 </Card>
 
-                <Card padded={false} className="p-4">
+                <Card interactive padded={false} className="p-4">
                   <div className="flex items-center justify-between gap-2">
                     <strong className="text-sm text-[var(--ink)]">Idling</strong>
                     <Badge tone="average">0.25–0.5 gal/hr</Badge>
@@ -949,7 +949,7 @@ export function FuelCostGuideSection() {
               </p>
 
               <div className="grid gap-4 sm:grid-cols-2">
-                <Card padded={false} className="p-4">
+                <Card interactive padded={false} className="p-4">
                   <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--accent)]">
                     <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                     Who oversees data
@@ -961,7 +961,7 @@ export function FuelCostGuideSection() {
                   </p>
                 </Card>
 
-                <Card padded={false} className="p-4">
+                <Card interactive padded={false} className="p-4">
                   <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--secondary)]">
                     <Gauge className="h-4 w-4" aria-hidden="true" />
                     How examples are calculated
