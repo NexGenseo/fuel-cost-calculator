@@ -6,7 +6,6 @@ import {
   CurrencyCode,
   DISTANCE_UNIT_LABELS,
   DistanceUnit,
-  ECONOMY_UNIT_LABELS,
   EconomyUnit,
   VEHICLE_PRESETS,
   VOLUME_UNIT_LABELS,
@@ -25,6 +24,12 @@ import { ResultActions } from "./ResultActions";
 import { DISTANCE_OPTIONS, ECONOMY_OPTIONS, VOLUME_OPTIONS } from "./types";
 import { useDebouncedValue } from "./useDebouncedValue";
 
+export interface LiveSummary {
+  label: string;
+  primary: string;
+  secondary: string;
+}
+
 export interface DriveCostTabProps {
   currency: CurrencyCode;
   locale: string;
@@ -33,13 +38,15 @@ export interface DriveCostTabProps {
   defaultEconomyUnit: EconomyUnit;
   initialHash: CostHashState | null;
   onToast: (msg: string) => void;
+  onLiveSummary?: (summary: LiveSummary | null) => void;
+  resultRef?: React.RefObject<HTMLDivElement | null>;
 }
 
 function getDefaults(du: DistanceUnit, vu: VolumeUnit, eu: EconomyUnit) {
-  const distance = du === "mi" ? "250" : "400";
+  const distance = du === "mi" ? "300" : "480";
   const economy =
-    eu === "mpg_us" ? "30" : eu === "mpg_uk" ? "36" : eu === "km_per_l" ? "12.8" : "7.8";
-  const price = vu === "L" ? "1.80" : vu === "gal_uk" ? "6.50" : "3.95";
+    eu === "mpg_us" ? "32" : eu === "mpg_uk" ? "38.4" : eu === "km_per_l" ? "13.5" : "7.4";
+  const price = vu === "L" ? "1.80" : vu === "gal_uk" ? "6.50" : "3.60";
   return { distance, economy, price };
 }
 
@@ -51,6 +58,8 @@ export function DriveCostTab({
   defaultEconomyUnit,
   initialHash,
   onToast,
+  onLiveSummary,
+  resultRef,
 }: DriveCostTabProps) {
   const defs = getDefaults(defaultDistanceUnit, defaultVolumeUnit, defaultEconomyUnit);
   const [distanceRaw, setDistanceRaw] = React.useState(initialHash?.d ?? defs.distance);
@@ -110,6 +119,39 @@ export function DriveCostTab({
         people: parsedPeople.value,
       })
     : null;
+
+  const perDistValue = result
+    ? debounced.distanceUnit === "mi"
+      ? result.costPerMile
+      : result.costPerKm
+    : null;
+  const perDistUnit = debounced.distanceUnit === "mi" ? "mi" : "km";
+
+  // Debounced screen-reader announcement (~450ms) so aria-live is not flooded while typing
+  const liveAnnouncement = useDebouncedValue(
+    result && perDistValue !== null
+      ? `Total gas cost ${formatCurrency(result.totalCost, currency, locale)}, ${formatCurrency(
+          perDistValue,
+          currency,
+          locale,
+          4,
+        )} per ${perDistUnit}.`
+      : "Enter valid positive numbers to calculate drive cost.",
+    450,
+  );
+
+  React.useEffect(() => {
+    if (!onLiveSummary) return;
+    if (!result || perDistValue === null) {
+      onLiveSummary(null);
+      return;
+    }
+    onLiveSummary({
+      label: "Total cost",
+      primary: formatCurrency(result.totalCost, currency, locale),
+      secondary: `${formatCurrency(perDistValue, currency, locale, 4)} / ${perDistUnit}`,
+    });
+  }, [result, perDistValue, perDistUnit, currency, locale, onLiveSummary]);
 
   const handleSelectPreset = (id: VehiclePresetId) => {
     const val = getPresetEconomy(id, economyUnit);
@@ -177,37 +219,18 @@ export function DriveCostTab({
     : "";
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
-      <div className="min-w-0 space-y-4">
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono text-xs font-medium uppercase tracking-[0.06em] text-[var(--muted)]">
-              Vehicle presets
-            </span>
-            <span className="text-xs text-[var(--muted)]">Typical, edit as needed</span>
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {VEHICLE_PRESETS.map((preset) => (
-              <Chip
-                key={preset.id}
-                interactive
-                selected={activePreset === preset.id}
-                onClick={() => handleSelectPreset(preset.id)}
-              >
-                {preset.label}
-              </Chip>
-            ))}
-          </div>
-        </div>
-
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <label
-              htmlFor="dc-distance"
-              className="font-mono text-xs font-medium uppercase tracking-[0.06em] text-[var(--ink-2)]"
-            >
-              Distance
-            </label>
+    <div className="grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
+      <div className="min-w-0 space-y-3">
+        <Input
+          id="dc-distance"
+          label="Distance"
+          inputMode="decimal"
+          value={distanceRaw}
+          onChange={(e) => {
+            setDistanceRaw(e.target.value);
+            setUserEdited(true);
+          }}
+          labelRight={
             <SegmentedControl
               ariaLabel="Distance unit"
               size="sm"
@@ -218,44 +241,14 @@ export function DriveCostTab({
                 setUserEdited(true);
               }}
             />
-          </div>
-          <Input
-            id="dc-distance"
-            label="Distance"
-            inputMode="decimal"
-            value={distanceRaw}
-            onChange={(e) => {
-              setDistanceRaw(e.target.value);
-              setUserEdited(true);
-            }}
-            unitSuffix={DISTANCE_UNIT_LABELS[distanceUnit]}
-            error={!parsedDistance.ok ? parsedDistance.error : undefined}
-            className="sr-only-label"
-          />
-        </div>
+          }
+          error={!parsedDistance.ok ? parsedDistance.error : undefined}
+        />
 
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono text-xs font-medium uppercase tracking-[0.06em] text-[var(--ink-2)]">
-              Fuel economy
-            </span>
-            <SegmentedControl
-              ariaLabel="Fuel economy unit"
-              size="sm"
-              options={ECONOMY_OPTIONS}
-              value={economyUnit}
-              onChange={(u) => {
-                setEconomyUnit(u);
-                if (activePreset) {
-                  setEconomyRaw(getPresetEconomy(activePreset, u).toFixed(1));
-                }
-                setUserEdited(true);
-              }}
-            />
-          </div>
+        <div className="space-y-2">
           <Input
             id="dc-economy"
-            label="Economy value"
+            label="Fuel economy"
             inputMode="decimal"
             value={economyRaw}
             onChange={(e) => {
@@ -263,16 +256,49 @@ export function DriveCostTab({
               setActivePreset(null);
               setUserEdited(true);
             }}
-            unitSuffix={ECONOMY_UNIT_LABELS[economyUnit]}
+            labelRight={
+              <SegmentedControl
+                ariaLabel="Fuel economy unit"
+                size="sm"
+                options={ECONOMY_OPTIONS}
+                value={economyUnit}
+                onChange={(u) => {
+                  setEconomyUnit(u);
+                  if (activePreset) {
+                    setEconomyRaw(getPresetEconomy(activePreset, u).toFixed(1));
+                  }
+                  setUserEdited(true);
+                }}
+              />
+            }
             error={!parsedEconomy.ok ? parsedEconomy.error : undefined}
           />
+          <div className="flex flex-wrap items-center gap-1.5">
+            {VEHICLE_PRESETS.map((preset) => (
+              <Chip
+                key={preset.id}
+                interactive
+                selected={activePreset === preset.id}
+                onClick={() => handleSelectPreset(preset.id)}
+              >
+                {preset.label}
+              </Chip>
+            ))}
+            <span className="text-xs text-[var(--muted)]">Typical, edit as needed</span>
+          </div>
         </div>
 
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono text-xs font-medium uppercase tracking-[0.06em] text-[var(--ink-2)]">
-              Fuel price (example price)
-            </span>
+        <Input
+          id="dc-price"
+          label="Fuel price"
+          inputMode="decimal"
+          value={priceRaw}
+          onChange={(e) => {
+            setPriceRaw(e.target.value);
+            setUserEdited(true);
+          }}
+          hint="Example price. Enter what you pay."
+          labelRight={
             <SegmentedControl
               ariaLabel="Fuel price unit"
               size="sm"
@@ -283,29 +309,19 @@ export function DriveCostTab({
                 setUserEdited(true);
               }}
             />
-          </div>
-          <Input
-            id="dc-price"
-            label="Example fuel price"
-            inputMode="decimal"
-            value={priceRaw}
-            onChange={(e) => {
-              setPriceRaw(e.target.value);
-              setUserEdited(true);
-            }}
-            unitSuffix={`${currency} / ${VOLUME_UNIT_LABELS[priceUnit]}`}
-            error={!parsedPrice.ok ? parsedPrice.error : undefined}
-          />
-        </div>
+          }
+          error={!parsedPrice.ok ? parsedPrice.error : undefined}
+        />
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="flex flex-col justify-end gap-1.5">
-            <span className="font-mono text-xs font-medium uppercase tracking-[0.06em] text-[var(--ink-2)]">
+        {/* Trip type and People sharing side by side on one row */}
+        <div className="grid grid-cols-2 items-start gap-3">
+          <div className="flex flex-col gap-1.5">
+            <span className="text-[14px] font-medium leading-snug text-[var(--ink)] sm:text-[15px]">
               Trip type
             </span>
             <SegmentedControl
               ariaLabel="Trip type"
-              size="sm"
+              size="md"
               options={[
                 { value: "one_way", label: "One way" },
                 { value: "round_trip", label: "Round trip" },
@@ -321,7 +337,6 @@ export function DriveCostTab({
             inputMode="numeric"
             value={peopleRaw}
             onChange={(e) => setPeopleRaw(e.target.value)}
-            unitSuffix="people"
             error={!parsedPeople.ok ? parsedPeople.error : undefined}
           />
         </div>
@@ -334,124 +349,125 @@ export function DriveCostTab({
         </div>
       </div>
 
-      <Card
-        aria-live="polite"
-        className="flex min-h-[340px] flex-col justify-between gap-4 border-[var(--display-line)] bg-[var(--display-bg)] text-[var(--display-ink)]"
-      >
-        {result ? (
-          <>
-            <div className="space-y-1.5">
-              <span className="font-mono text-xs font-medium uppercase tracking-[0.06em] text-[var(--display-muted)]">
-                Total gas cost
-              </span>
-              <div className="tabular-nums text-4xl font-extrabold tracking-tight text-[var(--accent)] sm:text-5xl">
-                {formatCurrency(result.totalCost, currency, locale)}
-              </div>
-              <p className="font-mono text-xs text-[var(--display-muted)]">
-                For {formatNumber(result.effectiveDistance, { decimals: 1, locale })}{" "}
-                {DISTANCE_UNIT_LABELS[debounced.distanceUnit]}{" "}
-                {debounced.roundTrip === "round_trip" ? "(round trip)" : "(one way)"}
-              </p>
-            </div>
+      <div ref={resultRef} id="calc-result-panel" className="scroll-mt-24">
+        <span className="sr-only" aria-live="polite">
+          {liveAnnouncement}
+        </span>
 
-            <div className="grid grid-cols-2 gap-3">
-              <Stat
-                value={`${formatNumber(result.fuelUsedInPriceUnit, { decimals: 2, locale })} ${
-                  VOLUME_UNIT_LABELS[debounced.priceUnit]
-                }`}
-                label="Fuel used"
-              />
-              <Stat
-                value={formatCurrency(
-                  debounced.distanceUnit === "mi" ? result.costPerMile : result.costPerKm,
-                  currency,
-                  locale,
-                  3,
-                )}
-                label={`Cost per ${debounced.distanceUnit === "mi" ? "mile" : "km"}`}
-              />
-              <Stat
-                value={formatCurrency(result.oneWayCost, currency, locale)}
-                label="One way"
-                highlight={debounced.roundTrip === "one_way"}
-              />
-              <Stat
-                value={formatCurrency(result.roundTripCost, currency, locale)}
-                label="Round trip"
-                highlight={debounced.roundTrip === "round_trip"}
-              />
-            </div>
-
-            {result.people > 1 ? (
-              <div className="flex items-center justify-between rounded-[var(--r-control)] border border-[var(--display-line)] bg-white/5 px-3.5 py-2 text-xs">
-                <span className="text-[var(--display-muted)]">
-                  Split between {result.people} people
+        <Card className="flex min-h-[320px] flex-col justify-between gap-4 border-[var(--display-line)] bg-[var(--display-bg)] text-[var(--display-ink)]">
+          {result ? (
+            <>
+              <div className="space-y-1">
+                <span className="text-xs font-medium uppercase tracking-wider text-[var(--display-muted)]">
+                  Total gas cost
                 </span>
-                <strong className="tabular-nums text-sm text-[var(--display-ink)]">
-                  {formatCurrency(result.costPerPerson, currency, locale)} / person
-                </strong>
+                <div className="tabular-nums text-4xl font-extrabold tracking-tight text-[var(--accent)] sm:text-5xl">
+                  {formatCurrency(result.totalCost, currency, locale)}
+                </div>
+                <p className="font-mono text-xs text-[var(--display-muted)]">
+                  For {formatNumber(result.effectiveDistance, { decimals: 1, locale })}{" "}
+                  {DISTANCE_UNIT_LABELS[debounced.distanceUnit]}{" "}
+                  {debounced.roundTrip === "round_trip" ? "(round trip)" : "(one way)"}
+                </p>
               </div>
-            ) : null}
 
-            {/* Price sensitivity strip (-10% / +10%) */}
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--r-control)] border border-[var(--display-line)] bg-white/5 px-3.5 py-2 text-xs">
-              <span className="text-[var(--display-muted)]">If fuel price changes:</span>
-              <div className="font-mono flex items-center gap-3 tabular-nums">
-                <span className="text-[var(--good)]">
-                  -10%: {formatCurrency(result.sensitivityMinus10, currency, locale)}
-                </span>
-                <span className="text-[var(--high)]">
-                  +10%: {formatCurrency(result.sensitivityPlus10, currency, locale)}
-                </span>
-              </div>
-            </div>
-
-            {/* Collapsed weekly projection */}
-            <div>
-              <button
-                type="button"
-                aria-expanded={showWeekly}
-                onClick={() => setShowWeekly((s) => !s)}
-                className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[var(--display-muted)] hover:text-[var(--display-ink)]"
-              >
-                <span>If you drive this every week</span>
-                <ChevronDown
-                  className={`h-3.5 w-3.5 transition-transform ${showWeekly ? "rotate-180" : ""}`}
-                  aria-hidden="true"
+              <div className="grid grid-cols-2 gap-3">
+                <Stat
+                  value={`${formatNumber(result.fuelUsedInPriceUnit, { decimals: 2, locale })} ${
+                    VOLUME_UNIT_LABELS[debounced.priceUnit]
+                  }`}
+                  label="Fuel used"
                 />
-              </button>
-              {showWeekly ? (
-                <div className="mt-2 grid grid-cols-2 gap-3">
-                  <Stat
-                    value={formatCurrency(result.monthlyIfWeekly, currency, locale, 0)}
-                    label="Estimated monthly"
-                  />
-                  <Stat
-                    value={formatCurrency(result.yearlyIfWeekly, currency, locale, 0)}
-                    label="Estimated yearly"
-                  />
+                <Stat
+                  value={formatCurrency(
+                    debounced.distanceUnit === "mi" ? result.costPerMile : result.costPerKm,
+                    currency,
+                    locale,
+                    4,
+                  )}
+                  label={`Cost per ${perDistUnit}`}
+                />
+                <Stat
+                  value={formatCurrency(result.oneWayCost, currency, locale)}
+                  label="One way"
+                  highlight={debounced.roundTrip === "one_way"}
+                />
+                <Stat
+                  value={formatCurrency(result.roundTripCost, currency, locale)}
+                  label="Round trip"
+                  highlight={debounced.roundTrip === "round_trip"}
+                />
+              </div>
+
+              {result.people > 1 ? (
+                <div className="flex items-center justify-between rounded-[var(--r-control)] border border-[var(--display-line)] bg-white/5 px-3.5 py-2 text-xs">
+                  <span className="text-[var(--display-muted)]">
+                    Split between {result.people} people
+                  </span>
+                  <strong className="tabular-nums text-sm text-[var(--display-ink)]">
+                    {formatCurrency(result.costPerPerson, currency, locale)} / person
+                  </strong>
                 </div>
               ) : null}
-            </div>
 
-            <ResultActions
-              formulaText={formulaText}
-              onCopyLink={handleCopyLink}
-              onCopySummary={handleCopySummary}
-              onPrint={() => window.print()}
-            />
-          </>
-        ) : (
-          <div className="flex flex-1 flex-col items-center justify-center text-center">
-            <p className="text-base font-semibold text-[var(--display-ink)]">
-              Enter valid positive numbers to calculate drive cost
-            </p>
-            <p className="mt-1 text-sm text-[var(--display-muted)]">
-              Fix the highlighted field on the left to see your live result.
-            </p>
-          </div>
-        )}
-      </Card>
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--r-control)] border border-[var(--display-line)] bg-white/5 px-3.5 py-2 text-xs">
+                <span className="text-[var(--display-muted)]">If fuel price changes:</span>
+                <div className="font-mono flex items-center gap-3 tabular-nums">
+                  <span className="text-[var(--good)]">
+                    -10%: {formatCurrency(result.sensitivityMinus10, currency, locale)}
+                  </span>
+                  <span className="text-[var(--high)]">
+                    +10%: {formatCurrency(result.sensitivityPlus10, currency, locale)}
+                  </span>
+                </div>
+              </div>
+
+              <div>
+                <button
+                  type="button"
+                  aria-expanded={showWeekly}
+                  onClick={() => setShowWeekly((s) => !s)}
+                  className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[var(--display-muted)] hover:text-[var(--display-ink)]"
+                >
+                  <span>If you drive this every week</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform ${showWeekly ? "rotate-180" : ""}`}
+                    aria-hidden="true"
+                  />
+                </button>
+                {showWeekly ? (
+                  <div className="mt-2 grid grid-cols-2 gap-3">
+                    <Stat
+                      value={formatCurrency(result.monthlyIfWeekly, currency, locale, 0)}
+                      label="Estimated monthly"
+                    />
+                    <Stat
+                      value={formatCurrency(result.yearlyIfWeekly, currency, locale, 0)}
+                      label="Estimated yearly"
+                    />
+                  </div>
+                ) : null}
+              </div>
+
+              <ResultActions
+                formulaText={formulaText}
+                onCopyLink={handleCopyLink}
+                onCopySummary={handleCopySummary}
+                onPrint={() => window.print()}
+              />
+            </>
+          ) : (
+            <div className="flex flex-1 flex-col items-center justify-center text-center">
+              <p className="text-base font-semibold text-[var(--display-ink)]">
+                Enter valid positive numbers to calculate drive cost
+              </p>
+              <p className="mt-1 text-sm text-[var(--display-muted)]">
+                Fix the highlighted field to see your live result.
+              </p>
+            </div>
+          )}
+        </Card>
+      </div>
     </div>
   );
 }

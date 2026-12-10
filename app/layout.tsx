@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import { SITE_CONFIG } from "@/lib/seo/site";
+import { ALLOW_INDEXING, SITE_CONFIG } from "@/lib/seo/site";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -22,8 +22,8 @@ export const metadata: Metadata = {
   description:
     "Free fuel consumption calculator for L/100km, km/L, and MPG. Estimate trip costs, full-tank range, CO2 emissions, and compare vehicles in your browser.",
   robots: {
-    index: false,
-    follow: false,
+    index: ALLOW_INDEXING,
+    follow: ALLOW_INDEXING,
   },
   icons: {
     icon: [

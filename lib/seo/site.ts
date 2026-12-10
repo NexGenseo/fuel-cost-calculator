@@ -1,5 +1,11 @@
-const rawSiteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "").trim().replace(/\/+$/, "");
+const rawSiteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://fuelmetric.app")
+  .trim()
+  .replace(/\/+$/, "");
 const rawContactEmail = (process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "").trim();
+
+// Indexing is controlled by NEXT_PUBLIC_ALLOW_INDEXING=true (production)
+// Defaults to false (noindex, nofollow) on staging/preview.
+export const ALLOW_INDEXING = process.env.NEXT_PUBLIC_ALLOW_INDEXING === "true";
 
 if (!rawContactEmail && typeof window === "undefined") {
   console.warn(
@@ -14,10 +20,11 @@ export const SITE_CONFIG = {
   url: rawSiteUrl,
   contactEmail: rawContactEmail,
   tagline: "Estimate trip fuel cost, gas budget distance, and fill-up cost in your browser.",
-  lastUpdated: new Date().toISOString().slice(0, 10),
+  lastUpdated: "2026-12-10",
+  ogImage: `${rawSiteUrl}/images/og-fuel-cost.jpg`,
 } as const;
 
 export function getCanonicalUrl(path: string): string {
   const cleanPath = path.startsWith("/") ? path : `/${path}`;
-  return SITE_CONFIG.url ? `${SITE_CONFIG.url}${cleanPath}` : cleanPath;
+  return `${SITE_CONFIG.url}${cleanPath}`;
 }

@@ -1,10 +1,11 @@
 "use client";
 
 import * as React from "react";
+import { ArrowDown } from "lucide-react";
 import type { CurrencyCode } from "@/lib/calc";
 import { SSR_DEFAULT_LOCALE, detectLocaleDefaults } from "@/lib/locale";
-import { Card, Select, Tabs, Toast } from "@/components/ui";
-import { DriveCostTab } from "./DriveCostTab";
+import { Select, Tabs, Toast } from "@/components/ui";
+import { DriveCostTab, type LiveSummary } from "./DriveCostTab";
 import { GasBudgetTab } from "./GasBudgetTab";
 import { FillUpCostTab } from "./FillUpCostTab";
 import {
@@ -28,6 +29,12 @@ export function FuelCostCalculatorShell() {
   const [userChangedCurrency, setUserChangedCurrency] = React.useState(false);
   const [initialHash, setInitialHash] = React.useState<CostHashState | null>(null);
   const [toastMsg, setToastMsg] = React.useState<string | null>(null);
+  const [liveSummary, setLiveSummary] = React.useState<LiveSummary | null>(null);
+  const [isResultInView, setIsResultInView] = React.useState(true);
+  const [isCalcInView, setIsCalcInView] = React.useState(true);
+
+  const calcSectionRef = React.useRef<HTMLElement>(null);
+  const resultRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
     const detected = detectLocaleDefaults();
@@ -54,6 +61,33 @@ export function FuelCostCalculatorShell() {
     return () => window.removeEventListener("hashchange", syncFromHash);
   }, []);
 
+  React.useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    const calcEl = calcSectionRef.current;
+    const resEl = resultRef.current;
+    if (!calcEl || !resEl) return;
+
+    const calcObs = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]) setIsCalcInView(entries[0].isIntersecting);
+      },
+      { threshold: 0.05 },
+    );
+    const resObs = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]) setIsResultInView(entries[0].isIntersecting);
+      },
+      { threshold: 0.15 },
+    );
+
+    calcObs.observe(calcEl);
+    resObs.observe(resEl);
+    return () => {
+      calcObs.disconnect();
+      resObs.disconnect();
+    };
+  }, [activeTab]);
+
   const handleTabChange = (nextTab: FuelCostTabId) => {
     setActiveTab(nextTab);
     if (typeof window !== "undefined") {
@@ -61,9 +95,17 @@ export function FuelCostCalculatorShell() {
     }
   };
 
+  const showStickyBar = Boolean(liveSummary) && isCalcInView && !isResultInView;
+
   return (
-    <section id="calculator" aria-label="Fuel cost calculator" className="container-app pb-12">
-      <Card className="space-y-5 p-4 sm:p-6">
+    <section
+      ref={calcSectionRef}
+      id="calculator"
+      aria-label="Fuel cost calculator"
+      className="container-app scroll-mt-20 pb-8"
+    >
+      {/* Elevated tool card: white surface, 1.5px border, soft shadow, 16px radius, 16-20px padding */}
+      <div className="space-y-4 rounded-[16px] border-[1.5px] border-[var(--line)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <Tabs
             ariaLabel="Fuel cost modes"
@@ -89,12 +131,16 @@ export function FuelCostCalculatorShell() {
           </div>
         </div>
 
+        <p className="text-sm text-[var(--ink-2)]">
+          Pick a mode, then enter your numbers. Results update as you type.
+        </p>
+
         <div
           key={activeTab}
           id={`panel-${activeTab}`}
           role="tabpanel"
           aria-labelledby={`tab-${activeTab}`}
-          className="animate-fade-up pt-1"
+          className="animate-fade-up"
         >
           {activeTab === "drive" ? (
             <DriveCostTab
@@ -105,6 +151,8 @@ export function FuelCostCalculatorShell() {
               defaultEconomyUnit={localeDefaults.economyUnit}
               initialHash={initialHash?.tab === "drive" ? initialHash : null}
               onToast={setToastMsg}
+              onLiveSummary={setLiveSummary}
+              resultRef={resultRef}
             />
           ) : null}
           {activeTab === "budget" ? (
@@ -116,6 +164,8 @@ export function FuelCostCalculatorShell() {
               defaultEconomyUnit={localeDefaults.economyUnit}
               initialHash={initialHash?.tab === "budget" ? initialHash : null}
               onToast={setToastMsg}
+              onLiveSummary={setLiveSummary}
+              resultRef={resultRef}
             />
           ) : null}
           {activeTab === "fillup" ? (
@@ -127,14 +177,53 @@ export function FuelCostCalculatorShell() {
               defaultEconomyUnit={localeDefaults.economyUnit}
               initialHash={initialHash?.tab === "fillup" ? initialHash : null}
               onToast={setToastMsg}
+              onLiveSummary={setLiveSummary}
+              resultRef={resultRef}
             />
           ) : null}
         </div>
 
-        <div className="border-t border-[var(--line)] pt-3 text-xs text-[var(--muted)]">
-          Runs in your browser. Nothing is sent or stored. Prices shown are example prices only.
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--line)] pt-3 text-xs text-[var(--muted)]">
+          <span>Runs in your browser. Nothing is sent or stored.</span>
+          <a
+            href="#guide"
+            className="font-semibold text-[var(--accent)] underline underline-offset-2 hover:text-[var(--accent-hover)]"
+          >
+            See fuel cost formulas &amp; example tables
+          </a>
         </div>
-      </Card>
+      </div>
+
+      {/* Mobile-only Sticky Live Result Bar (hidden when full result card is on screen) */}
+      {showStickyBar && liveSummary ? (
+        <div className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-[var(--display-line)] bg-[var(--display-bg)] px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-[var(--display-ink)] shadow-[var(--shadow-pop)] lg:hidden">
+          <button
+            type="button"
+            onClick={() =>
+              resultRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" })
+            }
+            className="flex w-full cursor-pointer items-center justify-between gap-3 text-start"
+          >
+            <div className="min-w-0">
+              <div className="text-[11px] font-medium uppercase tracking-wider text-[var(--display-muted)]">
+                {liveSummary.label}
+              </div>
+              <div className="flex items-baseline gap-2">
+                <span className="tabular-nums text-lg font-extrabold text-[var(--accent)]">
+                  {liveSummary.primary}
+                </span>
+                <span className="font-mono text-xs text-[var(--display-muted)]">
+                  {liveSummary.secondary}
+                </span>
+              </div>
+            </div>
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-[var(--r-pill)] bg-[var(--accent)] px-3 py-1.5 text-xs font-bold text-[var(--accent-ink)]">
+              Full result
+              <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
+          </button>
+        </div>
+      ) : null}
 
       <Toast message={toastMsg} onDismiss={() => setToastMsg(null)} />
     </section>

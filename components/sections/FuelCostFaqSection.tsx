@@ -108,7 +108,7 @@ export function FuelCostFaqSection() {
   }));
 
   return (
-    <section id="faq" className="container-app py-14 sm:py-16">
+    <section id="faq" className="container-app scroll-mt-24 py-14 sm:py-16">
       <Reveal className="reading-col space-y-6">
         <div className="space-y-2">
           <h2 className="font-heading text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">

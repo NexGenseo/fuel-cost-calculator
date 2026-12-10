@@ -39,11 +39,12 @@ export function SegmentedControl<T extends string>({
     }
   };
 
-  const pad = size === "sm" ? "px-2.5 py-1 text-xs min-h-[30px]" : "px-3 py-1.5 text-xs min-h-[36px]";
+  const pad =
+    size === "sm" ? "px-2.5 py-1 text-xs min-h-[32px]" : "px-3 py-1.5 text-xs min-h-[36px]";
 
   return (
     <div
-      role="group"
+      role="radiogroup"
       aria-label={ariaLabel}
       onKeyDown={handleKeyDown}
       className={`inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-[var(--r-pill)] border border-[var(--line)] bg-[var(--surface-2)] p-0.5 touch-pan-x ${className}`}
@@ -54,12 +55,13 @@ export function SegmentedControl<T extends string>({
           <button
             key={opt.value}
             type="button"
-            aria-pressed={selected}
+            role="radio"
+            aria-checked={selected}
             onClick={() => onChange(opt.value)}
-            className={`font-mono shrink-0 cursor-pointer whitespace-nowrap rounded-[var(--r-pill)] font-medium transition-colors duration-150 ${pad} ${
+            className={`shrink-0 cursor-pointer whitespace-nowrap rounded-[var(--r-pill)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)] ${pad} ${
               selected
                 ? "bg-[var(--ink)] text-[var(--surface)]"
-                : "text-[var(--muted)] hover:text-[var(--ink)]"
+                : "text-[var(--ink-2)] hover:text-[var(--ink)]"
             }`}
           >
             {opt.label}

@@ -1,5 +1,5 @@
+import Link from "next/link";
 import {
-  AlertCircle,
   ArrowRight,
   Calculator,
   Clock,
@@ -192,219 +192,215 @@ export function FuelCostGuideSection() {
             </nav>
           </div>
 
-          {/* 01: How the fuel cost calculator works */}
+          {/* 01: How the fuel cost calculator works (H2) + Formula/Examples/Units as H3 */}
           <Reveal>
-            <div id="how-it-works" className="scroll-mt-24 space-y-4 border-t border-[var(--line)] pt-10">
-            <h2 className="font-heading text-2xl font-extrabold tracking-tight text-[var(--ink)]">
-              How the fuel cost calculator works
-            </h2>
-            <Callout variant="highlight" title="Quick answer">
-              <span className="font-mono font-bold text-[var(--ink)]">
-                fuel cost = distance ÷ fuel economy × fuel price
-              </span>
-              . A 300-mile drive at 32 MPG, with gas at $3.60 a gallon, uses 9.4 gallons and costs{" "}
-              <strong className="text-[var(--ink)]">$33.75</strong>.
-            </Callout>
-              <p className="text-[var(--ink-2)]">
-                The calculator does this math for you. It also shows your cost per mile or km, one-way
-                and round-trip cost, and cost per person.
-              </p>
-            </div>
-          </Reveal>
-
-          {/* 02: The fuel cost formula + Worked Examples */}
-          <Reveal>
-            <div id="formula" className="scroll-mt-24 space-y-6 border-t border-[var(--line)] pt-10">
-            <div className="space-y-2">
-              <h2 className="font-heading text-2xl font-extrabold tracking-tight text-[var(--ink)]">
-                The fuel cost formula
-              </h2>
-              <p className="text-[var(--ink-2)]">
-                Fuel cost is the money you spend on the fuel a drive uses. Two steps give you the
-                number:
-              </p>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Card className="bg-[var(--paper)]/50">
-                <div className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--accent)]">
-                  Step 1 · Fuel needed
-                </div>
-                <p className="font-mono mt-2 text-sm font-bold text-[var(--ink)]">
-                  Fuel used = distance ÷ fuel economy (in MPG)
-                </p>
-              </Card>
-              <Card className="bg-[var(--paper)]/50">
-                <div className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--accent)]">
-                  Step 2 · Total cost
-                </div>
-                <p className="font-mono mt-2 text-sm font-bold text-[var(--ink)]">
-                  Fuel cost = fuel used × price per gallon
-                </p>
-              </Card>
-            </div>
-
-            <Callout variant="note" title="Metric formula (L/100km)">
-              In metric units,{" "}
-              <span className="font-mono font-semibold text-[var(--ink)]">
-                litres used = distance in km × L/100km ÷ 100
-              </span>
-              . Then multiply the litres by the price per litre.
-            </Callout>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Card>
-                <div className="mb-2 flex items-center justify-between gap-2">
-                  <h3 className="font-heading text-lg font-bold text-[var(--ink)]">
-                    Worked example in miles
-                  </h3>
-                  <Badge tone="info">Miles / MPG</Badge>
-                </div>
-                <p className="text-sm text-[var(--ink-2)]">
-                  You drive 300 miles in a car that gets 32 MPG. Gas costs $3.60 a gallon.
-                </p>
-                <div className="mt-4 space-y-2 border-t border-[var(--line)] pt-3 text-sm">
-                  <div className="flex justify-between gap-2">
-                    <span className="text-[var(--muted)]">Fuel used</span>
-                    <span className="font-mono font-semibold text-[var(--ink)]">
-                      300 ÷ 32 = 9.375 gallons
-                    </span>
-                  </div>
-                  <div className="flex justify-between gap-2">
-                    <span className="text-[var(--muted)]">Fuel cost</span>
-                    <span className="font-mono font-bold text-[var(--accent)]">
-                      9.375 × $3.60 = $33.75
-                    </span>
-                  </div>
-                  <div className="flex justify-between gap-2">
-                    <span className="text-[var(--muted)]">Cost per mile</span>
-                    <span className="font-mono font-semibold text-[var(--ink)]">
-                      $33.75 ÷ 300 = $0.1125
-                    </span>
-                  </div>
-                </div>
-                <p className="mt-2 text-xs text-[var(--muted)]">About 11 cents per mile.</p>
-              </Card>
-
-              <Card>
-                <div className="mb-2 flex items-center justify-between gap-2">
-                  <h3 className="font-heading text-lg font-bold text-[var(--ink)]">
-                    Worked example in kilometres
-                  </h3>
-                  <Badge tone="primary">km / L/100km</Badge>
-                </div>
-                <p className="text-sm text-[var(--ink-2)]">
-                  You drive 480 km in a car that uses 7.4 L/100km. Fuel costs 1.80 per litre. The
-                  currency does not change the math.
-                </p>
-                <div className="mt-4 space-y-2 border-t border-[var(--line)] pt-3 text-sm">
-                  <div className="flex justify-between gap-2">
-                    <span className="text-[var(--muted)]">Fuel used</span>
-                    <span className="font-mono font-semibold text-[var(--ink)]">
-                      480 × 7.4 ÷ 100 = 35.5 litres
-                    </span>
-                  </div>
-                  <div className="flex justify-between gap-2">
-                    <span className="text-[var(--muted)]">Fuel cost</span>
-                    <span className="font-mono font-bold text-[var(--accent)]">
-                      35.52 × 1.80 = 63.94
-                    </span>
-                  </div>
-                  <div className="flex justify-between gap-2">
-                    <span className="text-[var(--muted)]">Cost per km</span>
-                    <span className="font-mono font-semibold text-[var(--ink)]">
-                      63.94 ÷ 480 = 0.133
-                    </span>
-                  </div>
-                </div>
-              </Card>
-            </div>
-
-            <div className="space-y-3 pt-2">
-              <h3 className="font-heading text-xl font-bold text-[var(--ink)]">
-                Cost per mile and cost per km
-              </h3>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Stat
-                  value="$0.1125"
-                  label="Cost per mile ($3.60 ÷ 32 MPG)"
-                  hint="Price per gallon divided by your MPG"
-                  highlight
-                />
-                <Stat
-                  value="0.133"
-                  label="Cost per km (1.80 × 7.4 ÷ 100)"
-                  hint="Price per litre × L/100km ÷ 100"
-                />
-              </div>
-                <p className="text-sm text-[var(--muted)]">
-                  This number covers fuel only. Insurance, tyres and repairs come on top.
+            <div id="how-it-works" className="scroll-mt-24 space-y-6 border-t border-[var(--line)] pt-10">
+              <div className="space-y-4">
+                <h2 className="font-heading text-2xl font-extrabold tracking-tight text-[var(--ink)]">
+                  How the fuel cost calculator works
+                </h2>
+                <Callout variant="highlight" title="Quick answer">
+                  <span className="font-mono font-bold text-[var(--ink)]">
+                    fuel cost = distance ÷ fuel economy × fuel price
+                  </span>
+                  . A 300-mile drive at 32 MPG, with gas at $3.60 a gallon, uses 9.4 gallons and
+                  costs <strong className="text-[var(--ink)]">$33.75</strong>.
+                </Callout>
+                <p className="text-[var(--ink-2)]">
+                  The calculator does this math for you. It also shows your cost per mile or km,
+                  one-way and round-trip cost, and cost per person.
                 </p>
               </div>
-            </div>
-          </Reveal>
 
-          {/* 03: Fuel economy units explained */}
-          <Reveal>
-            <div id="units" className="scroll-mt-24 space-y-5 border-t border-[var(--line)] pt-10">
-            <div className="space-y-2">
-              <h2 className="font-heading text-2xl font-extrabold tracking-tight text-[var(--ink)]">
-                Fuel economy units explained
-              </h2>
-              <p className="text-[var(--ink-2)]">
-                Fuel economy measures how far a vehicle travels on a set amount of fuel, or how much
-                fuel it burns over a set distance. Four units are common:
-              </p>
-            </div>
+              <div id="formula" className="scroll-mt-24 space-y-5 pt-4">
+                <div className="space-y-2">
+                  <h3 className="font-heading text-xl font-bold text-[var(--ink)]">
+                    The fuel cost formula
+                  </h3>
+                  <p className="text-[var(--ink-2)]">
+                    Fuel cost is the money you spend on the fuel a drive uses. Two steps give you
+                    the number:
+                  </p>
+                </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Card padded={false} className="p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <strong className="font-mono text-sm text-[var(--ink)]">MPG (US)</strong>
-                  <Badge tone="good">Higher is better</Badge>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Card className="border-0 bg-[var(--paper)]/70 shadow-none">
+                    <div className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--accent)]">
+                      Step 1 · Fuel needed
+                    </div>
+                    <p className="font-mono mt-2 text-sm font-bold text-[var(--ink)]">
+                      Fuel used = distance ÷ fuel economy (in MPG)
+                    </p>
+                  </Card>
+                  <Card className="border-0 bg-[var(--paper)]/70 shadow-none">
+                    <div className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--accent)]">
+                      Step 2 · Total cost
+                    </div>
+                    <p className="font-mono mt-2 text-sm font-bold text-[var(--ink)]">
+                      Fuel cost = fuel used × price per gallon
+                    </p>
+                  </Card>
                 </div>
-                <p className="mt-1 text-xs text-[var(--muted)]">Miles per US gallon (3.785 L).</p>
-              </Card>
-              <Card padded={false} className="p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <strong className="font-mono text-sm text-[var(--ink)]">MPG (UK)</strong>
-                  <Badge tone="good">Higher is better</Badge>
-                </div>
-                <p className="mt-1 text-xs text-[var(--muted)]">Miles per UK gallon (4.546 L).</p>
-              </Card>
-              <Card padded={false} className="p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <strong className="font-mono text-sm text-[var(--ink)]">L/100km</strong>
-                  <Badge tone="info">Lower is better</Badge>
-                </div>
-                <p className="mt-1 text-xs text-[var(--muted)]">Litres burned per 100 km.</p>
-              </Card>
-              <Card padded={false} className="p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <strong className="font-mono text-sm text-[var(--ink)]">km/L</strong>
-                  <Badge tone="good">Higher is better</Badge>
-                </div>
-                <p className="mt-1 text-xs text-[var(--muted)]">Kilometres per litre.</p>
-              </Card>
-            </div>
 
-            <Table
-              caption="Common fuel economy unit conversions"
-              getRowKey={(r) => r.l100}
-              columns={[
-                { key: "l100", header: "L/100km", render: (r) => r.l100 },
-                { key: "mpgUs", header: "MPG (US)", render: (r) => r.mpgUs },
-                { key: "mpgUk", header: "MPG (UK)", render: (r) => r.mpgUk },
-                { key: "kml", header: "km/L", render: (r) => r.kml },
-              ]}
-              rows={UNITS_TABLE}
-            />
+                <Callout variant="note" title="Metric formula (L/100km)">
+                  In metric units,{" "}
+                  <span className="font-mono font-semibold text-[var(--ink)]">
+                    litres used = distance in km × L/100km ÷ 100
+                  </span>
+                  . Then multiply the litres by the price per litre.
+                </Callout>
 
-              <Callout variant="note" title="Why UK MPG looks higher than US MPG">
-                A UK gallon (4.546 litres) is bigger than a US gallon (3.785 litres). The same car
-                shows a higher UK MPG number. A car at 30 US MPG is about 36 UK MPG. To convert,
-                divide 235.2 by the L/100km figure to get US MPG.
-              </Callout>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Card className="border-0 bg-[var(--paper)]/70 shadow-none">
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <h4 className="font-heading text-lg font-bold text-[var(--ink)]">
+                        Worked example in miles
+                      </h4>
+                      <Badge tone="info">Miles / MPG</Badge>
+                    </div>
+                    <p className="text-sm text-[var(--ink-2)]">
+                      You drive 300 miles in a car that gets 32 MPG. Gas costs $3.60 a gallon.
+                    </p>
+                    <div className="mt-4 space-y-2 border-t border-[var(--line)] pt-3 text-sm">
+                      <div className="flex justify-between gap-2">
+                        <span className="text-[var(--muted)]">Fuel used</span>
+                        <span className="font-mono font-semibold text-[var(--ink)]">
+                          300 ÷ 32 = 9.375 gallons
+                        </span>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <span className="text-[var(--muted)]">Fuel cost</span>
+                        <span className="font-mono font-bold text-[var(--accent)]">
+                          9.375 × $3.60 = $33.75
+                        </span>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <span className="text-[var(--muted)]">Cost per mile</span>
+                        <span className="font-mono font-semibold text-[var(--ink)]">
+                          $33.75 ÷ 300 = $0.1125
+                        </span>
+                      </div>
+                    </div>
+                    <p className="mt-2 text-xs text-[var(--muted)]">About 11 cents per mile.</p>
+                  </Card>
+
+                  <Card className="border-0 bg-[var(--paper)]/70 shadow-none">
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <h4 className="font-heading text-lg font-bold text-[var(--ink)]">
+                        Worked example in kilometres
+                      </h4>
+                      <Badge tone="primary">km / L/100km</Badge>
+                    </div>
+                    <p className="text-sm text-[var(--ink-2)]">
+                      You drive 480 km in a car that uses 7.4 L/100km. Fuel costs 1.80 per litre.
+                      The currency does not change the math.
+                    </p>
+                    <div className="mt-4 space-y-2 border-t border-[var(--line)] pt-3 text-sm">
+                      <div className="flex justify-between gap-2">
+                        <span className="text-[var(--muted)]">Fuel used</span>
+                        <span className="font-mono font-semibold text-[var(--ink)]">
+                          480 × 7.4 ÷ 100 = 35.52 litres
+                        </span>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <span className="text-[var(--muted)]">Fuel cost</span>
+                        <span className="font-mono font-bold text-[var(--accent)]">
+                          35.52 × 1.80 = 63.94
+                        </span>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <span className="text-[var(--muted)]">Cost per km</span>
+                        <span className="font-mono font-semibold text-[var(--ink)]">
+                          63.94 ÷ 480 = 0.1332
+                        </span>
+                      </div>
+                    </div>
+                  </Card>
+                </div>
+
+                <div className="space-y-3 pt-2">
+                  <h3 className="font-heading text-xl font-bold text-[var(--ink)]">
+                    Cost per mile and cost per km
+                  </h3>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <Stat
+                      value="$0.1125"
+                      label="Cost per mile ($3.60 ÷ 32 MPG)"
+                      hint="Price per gallon divided by your MPG"
+                      highlight
+                    />
+                    <Stat
+                      value="0.1332"
+                      label="Cost per km (1.80 × 7.4 ÷ 100)"
+                      hint="Price per litre × L/100km ÷ 100"
+                    />
+                  </div>
+                  <p className="text-sm text-[var(--muted)]">
+                    This number covers fuel only. Insurance, tyres and repairs come on top.
+                  </p>
+                </div>
+              </div>
+
+              <div id="units" className="scroll-mt-24 space-y-5 pt-4">
+                <div className="space-y-2">
+                  <h3 className="font-heading text-xl font-bold text-[var(--ink)]">
+                    Fuel economy units explained
+                  </h3>
+                  <p className="text-[var(--ink-2)]">
+                    Fuel economy measures how far a vehicle travels on a set amount of fuel, or how
+                    much fuel it burns over a set distance. Four units are common:
+                  </p>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Card interactive padded={false} className="border-0 bg-[var(--paper)]/70 p-4 shadow-none">
+                    <div className="flex items-center justify-between gap-2">
+                      <strong className="font-mono text-sm text-[var(--ink)]">MPG (US)</strong>
+                      <Badge tone="good">Higher is better</Badge>
+                    </div>
+                    <p className="mt-1 text-xs text-[var(--muted)]">Miles per US gallon (3.785 L).</p>
+                  </Card>
+                  <Card interactive padded={false} className="border-0 bg-[var(--paper)]/70 p-4 shadow-none">
+                    <div className="flex items-center justify-between gap-2">
+                      <strong className="font-mono text-sm text-[var(--ink)]">MPG (UK)</strong>
+                      <Badge tone="good">Higher is better</Badge>
+                    </div>
+                    <p className="mt-1 text-xs text-[var(--muted)]">Miles per UK gallon (4.546 L).</p>
+                  </Card>
+                  <Card interactive padded={false} className="border-0 bg-[var(--paper)]/70 p-4 shadow-none">
+                    <div className="flex items-center justify-between gap-2">
+                      <strong className="font-mono text-sm text-[var(--ink)]">L/100km</strong>
+                      <Badge tone="info">Lower is better</Badge>
+                    </div>
+                    <p className="mt-1 text-xs text-[var(--muted)]">Litres burned per 100 km.</p>
+                  </Card>
+                  <Card interactive padded={false} className="border-0 bg-[var(--paper)]/70 p-4 shadow-none">
+                    <div className="flex items-center justify-between gap-2">
+                      <strong className="font-mono text-sm text-[var(--ink)]">km/L</strong>
+                      <Badge tone="good">Higher is better</Badge>
+                    </div>
+                    <p className="mt-1 text-xs text-[var(--muted)]">Kilometres per litre.</p>
+                  </Card>
+                </div>
+
+                <Table
+                  caption="Common fuel economy unit conversions"
+                  getRowKey={(r) => r.l100}
+                  columns={[
+                    { key: "l100", header: "L/100km", render: (r) => r.l100 },
+                    { key: "mpgUs", header: "MPG (US)", render: (r) => r.mpgUs },
+                    { key: "mpgUk", header: "MPG (UK)", render: (r) => r.mpgUk },
+                    { key: "kml", header: "km/L", render: (r) => r.kml },
+                  ]}
+                  rows={UNITS_TABLE}
+                />
+
+                <Callout variant="note" title="Why UK MPG looks higher than US MPG">
+                  A UK gallon (4.546 litres) is bigger than a US gallon (3.785 litres). The same car
+                  shows a higher UK MPG number. A car at 30 US MPG is about 36 UK MPG. To convert,
+                  divide 235.2 by the L/100km figure to get US MPG.
+                </Callout>
+              </div>
             </div>
           </Reveal>
 
@@ -896,18 +892,17 @@ export function FuelCostGuideSection() {
             </div>
           </Reveal>
 
-          {/* 12: Limits, Sources & Oversight */}
+          {/* 12: Limits (real H2), Related Calculators, Sources & Oversight */}
           <Reveal>
             <div id="limits-sources" className="scroll-mt-24 space-y-6 border-t border-[var(--line)] pt-10">
-            <Card className="border-s-4 border-s-[var(--average)] bg-[var(--paper)]/50">
-              <div className="flex items-center gap-2 text-sm font-bold text-[var(--average)]">
-                <AlertCircle className="h-4 w-4" aria-hidden="true" />
+            <div className="space-y-3 rounded-[var(--r-panel)] bg-[var(--paper)]/70 p-5">
+              <h2 className="font-heading text-2xl font-extrabold tracking-tight text-[var(--ink)]">
                 What this calculator can’t do
-              </div>
-              <p className="mt-1 text-sm text-[var(--ink-2)]">
+              </h2>
+              <p className="text-sm text-[var(--ink-2)]">
                 This fuel cost calculator estimates fuel only. Know its limits:
               </p>
-              <ul className="mt-3 grid gap-2 text-sm text-[var(--ink-2)] sm:grid-cols-2">
+              <ul className="grid gap-2 text-sm text-[var(--ink-2)] sm:grid-cols-2">
                 <li className="flex items-start gap-2">
                   <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--average)]" />
                   No live prices. The starting price is an example.
@@ -929,7 +924,45 @@ export function FuelCostGuideSection() {
                   No data is saved. The tool runs in your browser and stores nothing you enter.
                 </li>
               </ul>
-            </Card>
+            </div>
+
+            <div className="space-y-3 rounded-[var(--r-panel)] bg-[var(--paper)]/70 p-5">
+              <h2 className="font-heading text-xl font-bold text-[var(--ink)]">
+                Related calculators
+              </h2>
+              <p className="text-sm text-[var(--ink-2)]">
+                Need to find your vehicle&apos;s real MPG first or compare two cars side by side?
+              </p>
+              <ul className="flex flex-wrap gap-4 text-sm">
+                <li>
+                  <Link
+                    href="/fuel-consumption-calculator"
+                    className="inline-flex items-center gap-1.5 font-semibold text-[var(--accent)] underline underline-offset-2 hover:text-[var(--accent-hover)]"
+                  >
+                    Fuel consumption calculator
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/fuel-consumption-calculator#trip-cost"
+                    className="inline-flex items-center gap-1.5 font-semibold text-[var(--accent)] underline underline-offset-2 hover:text-[var(--accent-hover)]"
+                  >
+                    Trip cost calculator
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/fuel-consumption-calculator#compare-cars"
+                    className="inline-flex items-center gap-1.5 font-semibold text-[var(--accent)] underline underline-offset-2 hover:text-[var(--accent-hover)]"
+                  >
+                    Compare cars
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </li>
+              </ul>
+            </div>
 
             <div className="space-y-4">
               <h2 className="font-heading text-2xl font-extrabold tracking-tight text-[var(--ink)]">

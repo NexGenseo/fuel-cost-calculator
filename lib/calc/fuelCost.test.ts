@@ -260,6 +260,71 @@ describe("vehicle presets & input parsing edge cases", () => {
     expect(getPresetEconomy("hybrid", "mpg_us")).toBeCloseTo(50, 1);
   });
 
+  it("matches Task 5 default & verification cases", () => {
+    // Default: 300 mi, 32 MPG (US), $3.60/gal, one way, 1 person
+    const def = calculateDriveCost({
+      distance: 300,
+      distanceUnit: "mi",
+      roundTrip: false,
+      economy: 32,
+      economyUnit: "mpg_us",
+      price: 3.6,
+      priceUnit: "gal_us",
+      people: 1,
+    });
+    expect(def.fuelUsedInPriceUnit).toBeCloseTo(9.375, 4);
+    expect(def.totalCost).toBeCloseTo(33.75, 2);
+    expect(def.costPerMile).toBeCloseTo(0.1125, 4);
+    expect(def.roundTripCost).toBeCloseTo(67.5, 2);
+    expect(def.sensitivityMinus10).toBeCloseTo(30.375, 3);
+    expect(def.sensitivityPlus10).toBeCloseTo(37.125, 3);
+
+    // a) 480 km, 7.4 L/100km, 1.80/L -> 35.52 L and 63.94 total
+    const a = calculateDriveCost({
+      distance: 480,
+      distanceUnit: "km",
+      roundTrip: false,
+      economy: 7.4,
+      economyUnit: "l_per_100km",
+      price: 1.8,
+      priceUnit: "L",
+    });
+    expect(a.fuelUsedLitres).toBeCloseTo(35.52, 4);
+    expect(a.totalCost).toBeCloseTo(63.94, 2);
+
+    // b) 500 miles at 32 MPG -> 15.625 gal
+    const b = calculateDriveCost({
+      distance: 500,
+      distanceUnit: "mi",
+      roundTrip: false,
+      economy: 32,
+      economyUnit: "mpg_us",
+      price: 3.6,
+      priceUnit: "gal_us",
+    });
+    expect(b.fuelUsedInPriceUnit).toBeCloseTo(15.625, 4);
+
+    // c) 18 gal at $3.60 -> $64.80
+    const c = calculateFillupCost({
+      tankSize: 18,
+      tankUnit: "gal_us",
+      fuelLeft: "empty",
+      price: 3.6,
+      priceUnit: "gal_us",
+    });
+    expect(c.costToFill).toBeCloseTo(64.8, 2);
+
+    // d) $20 at $3.60 and 32 MPG -> ~177.8 (~178 miles)
+    const d = calculateGasBudget({
+      budget: 20,
+      price: 3.6,
+      priceUnit: "gal_us",
+      economy: 32,
+      economyUnit: "mpg_us",
+    });
+    expect(d.distanceMiles).toBeCloseTo(177.78, 1);
+  });
+
   it("handles edge-case strings cleanly", () => {
     expect(parsePositiveNumber("3,95", "Price")).toEqual({ ok: true, value: 3.95 });
     expect(parsePositiveNumber("", "Price").ok).toBe(false);
