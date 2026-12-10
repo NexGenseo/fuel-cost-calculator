@@ -3,13 +3,14 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Moon, Sun, X } from "lucide-react";
+import { ArrowUp, Menu, Moon, Sun, X } from "lucide-react";
 import { SITE_CONFIG } from "@/lib/seo/site";
 
 export function Header() {
   const pathname = usePathname();
-  const [theme, setTheme] = React.useState<"dark" | "light" | null>(null);
+  const [theme, setTheme] = React.useState<"dark" | "light">("light");
   const [menuOpen, setMenuOpen] = React.useState(false);
+  const [pastCalculator, setPastCalculator] = React.useState(false);
 
   React.useEffect(() => {
     const stored = window.localStorage.getItem("fm-theme");
@@ -23,6 +24,22 @@ export function Header() {
     document.documentElement.setAttribute("data-theme", initial);
   }, []);
 
+  React.useEffect(() => {
+    const checkScroll = () => {
+      const calcEl = document.getElementById("calculator");
+      if (!calcEl) {
+        setPastCalculator(false);
+        return;
+      }
+      const rect = calcEl.getBoundingClientRect();
+      setPastCalculator(rect.bottom < 64);
+    };
+
+    checkScroll();
+    window.addEventListener("scroll", checkScroll, { passive: true });
+    return () => window.removeEventListener("scroll", checkScroll);
+  }, [pathname]);
+
   const toggleTheme = () => {
     const next = theme === "dark" ? "light" : "dark";
     setTheme(next);
@@ -30,24 +47,31 @@ export function Header() {
     window.localStorage.setItem("fm-theme", next);
   };
 
-  const navLinks = [
+  const pageLinks = [
     { href: "/", label: "Fuel Cost", active: pathname === "/" },
     {
       href: "/fuel-consumption-calculator",
       label: "Fuel Consumption",
       active: pathname === "/fuel-consumption-calculator",
     },
-    { href: "#guide", label: "Guide", active: false },
-    { href: "#faq", label: "FAQ", active: false },
   ];
 
+  const sectionLinks = [
+    { href: pathname === "/" ? "#guide" : "/#guide", label: "Guide" },
+    { href: pathname === "/" ? "#faq" : "/#faq", label: "FAQ" },
+  ];
+
+  const calcAnchor = pathname === "/" ? "#calculator" : "/#calculator";
+  const focusRingClass =
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]";
+
   return (
-    <header className="sticky top-0 z-40 bg-[color-mix(in_srgb,var(--paper)_88%,transparent)] backdrop-blur-md">
-      <div className="container-app flex h-16 items-center justify-between gap-4">
-        {/* Left floating brand pill */}
+    <header className="sticky top-0 z-40 h-16 border-b border-[var(--line)] bg-[var(--surface)]">
+      <div className="container-app flex h-16 items-center justify-between gap-2 sm:gap-4">
+        {/* Brand */}
         <Link
           href="/"
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--r-pill)] border border-[var(--line)] bg-[var(--surface)] px-3.5 py-1.5 text-[var(--ink)] shadow-[var(--shadow-card)] no-underline transition hover:border-[var(--accent)] sm:gap-2.5 sm:px-4 sm:py-2"
+          className={`inline-flex min-h-[44px] min-w-0 items-center gap-2 rounded-[var(--r-pill)] px-1.5 py-1 text-[var(--ink)] no-underline transition hover:text-[var(--accent)] ${focusRingClass}`}
         >
           <svg
             width="22"
@@ -72,48 +96,58 @@ export function Header() {
             />
             <circle cx="12" cy="12" r="1.6" fill="var(--accent-ink)" />
           </svg>
-          <span className="font-heading text-base font-extrabold tracking-tight">
+          <span className="truncate font-heading text-sm font-extrabold tracking-tight sm:text-base">
             {SITE_CONFIG.name}
           </span>
         </Link>
 
-        {/* Right floating nav pill + theme toggle */}
-        <div className="flex items-center gap-2">
-          <nav
-            aria-label="Primary"
-            className="hidden items-center gap-1 rounded-[var(--r-pill)] border border-[var(--line)] bg-[var(--surface)] p-1.5 shadow-[var(--shadow-card)] lg:flex"
-          >
-            {navLinks.map((link) =>
-              link.href.startsWith("#") ? (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  className="rounded-[var(--r-pill)] px-3.5 py-1.5 text-xs font-bold uppercase tracking-wide text-[var(--ink-2)] transition hover:bg-[var(--surface-2)] hover:text-[var(--accent)]"
-                >
-                  {link.label}
-                </a>
-              ) : (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  aria-current={link.active ? "page" : undefined}
-                  className={`rounded-[var(--r-pill)] px-3.5 py-1.5 text-xs font-bold uppercase tracking-wide transition ${
-                    link.active
-                      ? "bg-[var(--accent)] text-[var(--accent-ink)]"
-                      : "text-[var(--ink-2)] hover:bg-[var(--surface-2)] hover:text-[var(--accent)]"
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              ),
-            )}
+        {/* Desktop Nav + Compact Calculator button + Dark toggle + Mobile Menu button */}
+        <div className="flex shrink-0 items-center gap-2">
+          <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+            {pageLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={link.active ? "page" : undefined}
+                className={`inline-flex min-h-[38px] items-center rounded-[var(--r-pill)] px-3.5 py-1.5 text-sm font-semibold transition ${focusRingClass} ${
+                  link.active
+                    ? "bg-[var(--accent)] text-[var(--accent-ink)]"
+                    : "text-[var(--ink-2)] hover:bg-[var(--surface-2)] hover:text-[var(--accent)]"
+                }`}
+              >
+                {link.label}
+              </Link>
+            ))}
+
+            <span aria-hidden="true" className="mx-1.5 h-4 w-px bg-[var(--line)]" />
+
+            {sectionLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className={`inline-flex min-h-[38px] items-center rounded-[var(--r-control)] px-2.5 py-1.5 text-sm font-semibold text-[var(--ink-2)] transition hover:bg-[var(--surface-2)] hover:text-[var(--accent)] ${focusRingClass}`}
+              >
+                {link.label}
+              </a>
+            ))}
           </nav>
+
+          {pastCalculator ? (
+            <a
+              href={calcAnchor}
+              className={`hidden min-h-[38px] items-center gap-1 rounded-[var(--r-pill)] border border-[var(--accent)] bg-[var(--surface-2)] px-3 py-1.5 text-xs font-bold text-[var(--accent)] transition hover:bg-[var(--accent)] hover:text-[var(--accent-ink)] sm:inline-flex ${focusRingClass}`}
+            >
+              <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Calculator</span>
+            </a>
+          ) : null}
 
           <button
             type="button"
             onClick={toggleTheme}
-            aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[var(--r-pill)] border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] shadow-[var(--shadow-card)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] sm:h-10 sm:w-10"
+            aria-pressed={theme === "dark"}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            className={`inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[var(--r-pill)] border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] transition hover:bg-[var(--surface-2)] hover:text-[var(--accent)] md:h-10 md:w-10 ${focusRingClass}`}
           >
             {theme === "dark" ? (
               <Sun className="h-4 w-4" aria-hidden="true" />
@@ -128,7 +162,7 @@ export function Header() {
             aria-expanded={menuOpen}
             aria-controls="mobile-nav-drawer"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
-            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[var(--r-pill)] border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] shadow-[var(--shadow-card)] transition hover:border-[var(--accent)] lg:hidden sm:h-10 sm:w-10"
+            className={`inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[var(--r-pill)] border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] transition hover:bg-[var(--surface-2)] md:hidden ${focusRingClass}`}
           >
             {menuOpen ? (
               <X className="h-4 w-4" aria-hidden="true" />
@@ -143,35 +177,49 @@ export function Header() {
         <nav
           id="mobile-nav-drawer"
           aria-label="Mobile navigation"
-          className="border-t border-[var(--line)] bg-[var(--surface)] px-4 py-3 shadow-[var(--shadow-card)] lg:hidden"
+          className="border-t border-[var(--line)] bg-[var(--surface)] px-4 py-3 shadow-[var(--shadow-card)] md:hidden"
         >
           <ul className="flex flex-col gap-1">
-            {navLinks.map((link) => (
+            {pageLinks.map((link) => (
               <li key={link.href}>
-                {link.href.startsWith("#") ? (
-                  <a
-                    href={link.href}
-                    onClick={() => setMenuOpen(false)}
-                    className="block rounded-[var(--r-control)] px-3 py-2 text-sm font-bold text-[var(--ink)] hover:bg-[var(--surface-2)] hover:text-[var(--accent)]"
-                  >
-                    {link.label}
-                  </a>
-                ) : (
-                  <Link
-                    href={link.href}
-                    aria-current={link.active ? "page" : undefined}
-                    onClick={() => setMenuOpen(false)}
-                    className={`block rounded-[var(--r-control)] px-3 py-2 text-sm font-bold ${
-                      link.active
-                        ? "bg-[var(--surface-2)] text-[var(--accent)]"
-                        : "text-[var(--ink)] hover:bg-[var(--surface-2)] hover:text-[var(--accent)]"
-                    }`}
-                  >
-                    {link.label}
-                  </Link>
-                )}
+                <Link
+                  href={link.href}
+                  aria-current={link.active ? "page" : undefined}
+                  onClick={() => setMenuOpen(false)}
+                  className={`flex min-h-[44px] items-center rounded-[var(--r-pill)] px-4 py-2 text-sm font-semibold ${focusRingClass} ${
+                    link.active
+                      ? "bg-[var(--accent)] text-[var(--accent-ink)]"
+                      : "text-[var(--ink-2)] hover:bg-[var(--surface-2)] hover:text-[var(--accent)]"
+                  }`}
+                >
+                  {link.label}
+                </Link>
               </li>
             ))}
+            <li aria-hidden="true" className="my-1 border-t border-[var(--line)]" />
+            {sectionLinks.map((link) => (
+              <li key={link.href}>
+                <a
+                  href={link.href}
+                  onClick={() => setMenuOpen(false)}
+                  className={`flex min-h-[44px] items-center rounded-[var(--r-control)] px-4 py-2 text-sm font-semibold text-[var(--ink-2)] hover:bg-[var(--surface-2)] hover:text-[var(--accent)] ${focusRingClass}`}
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+            {pastCalculator ? (
+              <li>
+                <a
+                  href={calcAnchor}
+                  onClick={() => setMenuOpen(false)}
+                  className={`flex min-h-[44px] items-center gap-2 rounded-[var(--r-control)] px-4 py-2 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--surface-2)] ${focusRingClass}`}
+                >
+                  <ArrowUp className="h-4 w-4" aria-hidden="true" />
+                  <span>Calculator</span>
+                </a>
+              </li>
+            ) : null}
           </ul>
         </nav>
       ) : null}

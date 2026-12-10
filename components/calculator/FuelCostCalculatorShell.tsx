@@ -201,7 +201,7 @@ export function FuelCostCalculatorShell() {
       ref={calcSectionRef}
       id="calculator"
       aria-label="Fuel cost calculator"
-      className="mt-8 mb-8 scroll-mt-20 border-y border-[var(--calc-band-border)] bg-[var(--calc-band-bg)] px-[12px] py-[24px] sm:px-6 lg:py-[40px]"
+      className="mt-8 mb-8 scroll-mt-16 border-y border-[var(--calc-band-border)] bg-[var(--calc-band-bg)] px-[12px] py-[24px] sm:px-6 lg:py-[40px]"
     >
       <div className="mx-auto max-w-[var(--container)]">
         {/* Distinct white calculator card */}

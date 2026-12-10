@@ -11,7 +11,7 @@ export interface ToastProps {
 export function Toast({ message, onDismiss }: ToastProps) {
   React.useEffect(() => {
     if (!message) return;
-    const timer = window.setTimeout(onDismiss, 2800);
+    const timer = window.setTimeout(onDismiss, 3000);
     return () => window.clearTimeout(timer);
   }, [message, onDismiss]);
 
@@ -21,7 +21,7 @@ export function Toast({ message, onDismiss }: ToastProps) {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-5 end-5 z-50 flex items-center gap-2.5 rounded-[var(--r-control)] border border-[var(--line)] bg-[var(--display-bg)] px-4 py-2.5 text-sm font-medium text-[var(--display-ink)] shadow-sm"
+      className="fixed top-20 end-4 z-50 flex items-center gap-2.5 rounded-[var(--r-control)] border border-[var(--line)] bg-[var(--display-bg)] px-4 py-2.5 text-sm font-medium text-[var(--display-ink)] shadow-sm"
     >
       <Check className="h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
       <span>{message}</span>

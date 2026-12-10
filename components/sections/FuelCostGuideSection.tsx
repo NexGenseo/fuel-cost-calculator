@@ -181,7 +181,7 @@ export function FuelCostGuideSection() {
     <section
       ref={guideRef}
       id="guide"
-      className="guide-root border-t border-[var(--guide-border)] bg-[var(--guide-bg)] py-14 sm:py-16"
+      className="guide-root scroll-mt-16 border-t border-[var(--guide-border)] bg-[var(--guide-bg)] py-14 sm:py-16"
     >
       <div className="container-app grid gap-10 lg:grid-cols-[minmax(0,44rem)_260px] lg:justify-between lg:gap-12">
         {/* Main Editorial Column */}

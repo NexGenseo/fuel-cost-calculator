@@ -21,6 +21,7 @@ export const SITE_CONFIG = {
   contactEmail: rawContactEmail,
   tagline: "Estimate trip fuel cost, gas budget distance, and fill-up cost in your browser.",
   lastUpdated: "2026-12-10",
+  lastUpdatedFormatted: "December 10, 2026",
   ogImage: `${rawSiteUrl}/images/og-fuel-cost.jpg`,
 } as const;
 

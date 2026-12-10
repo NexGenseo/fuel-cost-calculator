@@ -110,7 +110,7 @@ export function FuelCostFaqSection() {
   return (
     <section
       id="faq"
-      className="guide-root scroll-mt-20 border-t border-[var(--guide-border)] bg-[var(--guide-bg)] py-14 sm:py-16"
+      className="guide-root scroll-mt-16 border-t border-[var(--guide-border)] bg-[var(--guide-bg)] py-14 sm:py-16"
     >
       <div className="container-app">
         <div className="max-w-[44rem] space-y-6">
