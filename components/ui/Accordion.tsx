@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ChevronDown, Plus } from "lucide-react";
+import { ChevronDown, HelpCircle, Plus } from "lucide-react";
 
 export interface AccordionItem {
   id: string;
@@ -29,21 +29,21 @@ export function Accordion({
             className="group"
           >
             <summary className="flex min-h-[48px] w-full cursor-pointer list-none items-center justify-between gap-4 py-4 text-start font-heading text-[18px] font-semibold leading-snug text-[var(--guide-ink)] transition-colors hover:text-[var(--guide-violet)] [&::-webkit-details-marker]:hidden">
-              <span className="flex items-baseline gap-2.5">
-                <span
+              <span className="flex items-center gap-3">
+                <HelpCircle
+                  className="h-5 w-5 shrink-0 text-[var(--guide-violet)]"
                   aria-hidden="true"
-                  className="font-heading text-[16px] font-bold text-[var(--guide-violet)]"
-                >
-                  ?
-                </span>
+                />
                 <span>{item.question}</span>
               </span>
-              <ChevronDown
-                className="h-5 w-5 shrink-0 text-[var(--guide-muted)] transition-transform duration-200 group-open:rotate-180 group-open:text-[var(--guide-violet)]"
+              <span
                 aria-hidden="true"
-              />
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--guide-chrome)] text-[var(--guide-muted)] transition-colors group-open:bg-[var(--guide-violet)] group-open:text-white"
+              >
+                <ChevronDown className="h-4 w-4 transition-transform duration-200 group-open:rotate-180" />
+              </span>
             </summary>
-            <div className="guide-prose pb-5 pl-6 text-[17px] leading-[1.65] text-[var(--guide-ink)] sm:text-[18px]">
+            <div className="guide-prose pb-5 pl-8 text-[17px] leading-[1.65] text-[var(--guide-ink)] sm:text-[18px]">
               {item.answer}
             </div>
           </details>

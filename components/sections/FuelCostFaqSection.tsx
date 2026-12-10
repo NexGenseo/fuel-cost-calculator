@@ -1,3 +1,4 @@
+import { HelpCircle } from "lucide-react";
 import { Accordion, AccordionItem } from "@/components/ui";
 
 export const FUEL_COST_FAQ_ITEMS: ReadonlyArray<{
@@ -116,11 +117,12 @@ export function FuelCostFaqSection() {
         <div className="max-w-[44rem] space-y-6">
           <div className="space-y-3">
             <div className="h-[3px] w-full bg-[var(--guide-violet)]" aria-hidden="true" />
-            <h2 className="guide-heading text-[28px] font-bold leading-[1.2] tracking-[-0.015em] text-[var(--guide-ink)] sm:text-[32px]">
-              Frequently asked questions{" "}
-              <span aria-hidden="true" className="text-[var(--guide-violet)]">
-                ?
-              </span>
+            <h2 className="guide-heading flex items-center gap-2.5 text-[28px] font-bold leading-[1.2] tracking-[-0.015em] text-[var(--guide-ink)] sm:text-[32px]">
+              <HelpCircle
+                className="h-7 w-7 shrink-0 text-[var(--guide-violet)]"
+                aria-hidden="true"
+              />
+              <span>Frequently asked questions</span>
             </h2>
           </div>
 
