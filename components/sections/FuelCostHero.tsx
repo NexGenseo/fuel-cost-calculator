@@ -49,7 +49,7 @@ export function FuelCostHero() {
 
         {/* Right: Exact same hero car image card */}
         <div className="flex justify-center lg:justify-end">
-          <div className="relative w-full max-w-[480px] overflow-hidden rounded-[24px] border border-[var(--line)] bg-[#ffffff] shadow-[var(--shadow-card)]">
+          <div className="group relative w-full max-w-[480px] overflow-hidden rounded-[24px] border border-[var(--line)] bg-[#ffffff] shadow-[var(--shadow-card)] transition-shadow duration-300 hover:shadow-[var(--shadow-pop)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/hero-car.webp"
@@ -57,7 +57,7 @@ export function FuelCostHero() {
               width={960}
               height={640}
               fetchPriority="high"
-              className="aspect-[3/2] h-auto w-full object-cover"
+              className="aspect-[3/2] h-auto w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
             />
           </div>
         </div>

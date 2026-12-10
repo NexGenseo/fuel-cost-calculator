@@ -1,4 +1,4 @@
-import { Accordion, AccordionItem } from "@/components/ui";
+import { Accordion, AccordionItem, Reveal } from "@/components/ui";
 
 export const FUEL_COST_FAQ_ITEMS: ReadonlyArray<{
   id: string;
@@ -109,7 +109,7 @@ export function FuelCostFaqSection() {
 
   return (
     <section id="faq" className="container-app py-14 sm:py-16">
-      <div className="reading-col space-y-6">
+      <Reveal className="reading-col space-y-6">
         <div className="space-y-2">
           <h2 className="font-heading text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
             Frequently asked questions
@@ -117,7 +117,7 @@ export function FuelCostFaqSection() {
         </div>
 
         <Accordion items={items} defaultOpenId="fc-faq-trip" />
-      </div>
+      </Reveal>
     </section>
   );
 }

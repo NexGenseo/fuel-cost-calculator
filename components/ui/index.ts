@@ -11,3 +11,4 @@ export * from "./Callout";
 export * from "./Table";
 export * from "./Stat";
 export * from "./Toast";
+export * from "./Reveal";

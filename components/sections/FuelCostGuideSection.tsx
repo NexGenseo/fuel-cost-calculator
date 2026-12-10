@@ -10,7 +10,7 @@ import {
   ShieldCheck,
   TrendingUp,
 } from "lucide-react";
-import { Badge, Callout, Card, Chip, Stat, Table } from "@/components/ui";
+import { Badge, Callout, Card, Chip, Reveal, Stat, Table } from "@/components/ui";
 
 const UNITS_TABLE = [
   { l100: "6", mpgUs: "39.2", mpgUk: "47.1", kml: "16.7" },
@@ -193,7 +193,8 @@ export function FuelCostGuideSection() {
           </div>
 
           {/* 01: How the fuel cost calculator works */}
-          <div id="how-it-works" className="scroll-mt-24 space-y-4 border-t border-[var(--line)] pt-10">
+          <Reveal>
+            <div id="how-it-works" className="scroll-mt-24 space-y-4 border-t border-[var(--line)] pt-10">
             <h2 className="font-heading text-2xl font-extrabold tracking-tight text-[var(--ink)]">
               How the fuel cost calculator works
             </h2>
@@ -204,14 +205,16 @@ export function FuelCostGuideSection() {
               . A 300-mile drive at 32 MPG, with gas at $3.60 a gallon, uses 9.4 gallons and costs{" "}
               <strong className="text-[var(--ink)]">$33.75</strong>.
             </Callout>
-            <p className="text-[var(--ink-2)]">
-              The calculator does this math for you. It also shows your cost per mile or km, one-way
-              and round-trip cost, and cost per person.
-            </p>
-          </div>
+              <p className="text-[var(--ink-2)]">
+                The calculator does this math for you. It also shows your cost per mile or km, one-way
+                and round-trip cost, and cost per person.
+              </p>
+            </div>
+          </Reveal>
 
           {/* 02: The fuel cost formula + Worked Examples */}
-          <div id="formula" className="scroll-mt-24 space-y-6 border-t border-[var(--line)] pt-10">
+          <Reveal>
+            <div id="formula" className="scroll-mt-24 space-y-6 border-t border-[var(--line)] pt-10">
             <div className="space-y-2">
               <h2 className="font-heading text-2xl font-extrabold tracking-tight text-[var(--ink)]">
                 The fuel cost formula
@@ -334,14 +337,16 @@ export function FuelCostGuideSection() {
                   hint="Price per litre × L/100km ÷ 100"
                 />
               </div>
-              <p className="text-sm text-[var(--muted)]">
-                This number covers fuel only. Insurance, tyres and repairs come on top.
-              </p>
+                <p className="text-sm text-[var(--muted)]">
+                  This number covers fuel only. Insurance, tyres and repairs come on top.
+                </p>
+              </div>
             </div>
-          </div>
+          </Reveal>
 
           {/* 03: Fuel economy units explained */}
-          <div id="units" className="scroll-mt-24 space-y-5 border-t border-[var(--line)] pt-10">
+          <Reveal>
+            <div id="units" className="scroll-mt-24 space-y-5 border-t border-[var(--line)] pt-10">
             <div className="space-y-2">
               <h2 className="font-heading text-2xl font-extrabold tracking-tight text-[var(--ink)]">
                 Fuel economy units explained
@@ -395,15 +400,17 @@ export function FuelCostGuideSection() {
               rows={UNITS_TABLE}
             />
 
-            <Callout variant="note" title="Why UK MPG looks higher than US MPG">
-              A UK gallon (4.546 litres) is bigger than a US gallon (3.785 litres). The same car
-              shows a higher UK MPG number. A car at 30 US MPG is about 36 UK MPG. To convert,
-              divide 235.2 by the L/100km figure to get US MPG.
-            </Callout>
-          </div>
+              <Callout variant="note" title="Why UK MPG looks higher than US MPG">
+                A UK gallon (4.546 litres) is bigger than a US gallon (3.785 litres). The same car
+                shows a higher UK MPG number. A car at 30 US MPG is about 36 UK MPG. To convert,
+                divide 235.2 by the L/100km figure to get US MPG.
+              </Callout>
+            </div>
+          </Reveal>
 
           {/* 04: Three ways to use the calculator */}
-          <div id="modes" className="scroll-mt-24 space-y-5 border-t border-[var(--line)] pt-10">
+          <Reveal>
+            <div id="modes" className="scroll-mt-24 space-y-5 border-t border-[var(--line)] pt-10">
             <div className="space-y-2">
               <h2 className="font-heading text-2xl font-extrabold tracking-tight text-[var(--ink)]">
                 Three ways to use the calculator
@@ -476,14 +483,16 @@ export function FuelCostGuideSection() {
                   <Chip>Hybrid</Chip>
                 </div>
               </div>
-              <p className="mt-3 border-t border-[var(--line)] pt-2.5 text-xs text-[var(--muted)]">
-                When you finish, copy the link, copy a summary, or print the result as a PDF.
-              </p>
-            </Card>
-          </div>
+                <p className="mt-3 border-t border-[var(--line)] pt-2.5 text-xs text-[var(--muted)]">
+                  When you finish, copy the link, copy a summary, or print the result as a PDF.
+                </p>
+              </Card>
+            </div>
+          </Reveal>
 
           {/* 05: Gas cost by distance */}
-          <div id="distance-tables" className="scroll-mt-24 space-y-6 border-t border-[var(--line)] pt-10">
+          <Reveal>
+            <div id="distance-tables" className="scroll-mt-24 space-y-6 border-t border-[var(--line)] pt-10">
             <div className="space-y-2">
               <h2 className="font-heading text-2xl font-extrabold tracking-tight text-[var(--ink)]">
                 Gas cost by distance
@@ -554,10 +563,12 @@ export function FuelCostGuideSection() {
                 />
               </div>
             </div>
-          </div>
+            </div>
+          </Reveal>
 
           {/* 06: How much gas will I need, and how far will my money go? */}
-          <div id="budget-range" className="scroll-mt-24 space-y-5 border-t border-[var(--line)] pt-10">
+          <Reveal>
+            <div id="budget-range" className="scroll-mt-24 space-y-5 border-t border-[var(--line)] pt-10">
             <h2 className="font-heading text-2xl font-extrabold tracking-tight text-[var(--ink)]">
               How much gas will I need, and how far will my money go?
             </h2>
@@ -595,10 +606,12 @@ export function FuelCostGuideSection() {
               ]}
               rows={BUDGET_TABLE}
             />
-          </div>
+            </div>
+          </Reveal>
 
           {/* 07: Round trips and splitting the cost */}
-          <div id="round-trip" className="scroll-mt-24 space-y-5 border-t border-[var(--line)] pt-10">
+          <Reveal>
+            <div id="round-trip" className="scroll-mt-24 space-y-5 border-t border-[var(--line)] pt-10">
             <h2 className="font-heading text-2xl font-extrabold tracking-tight text-[var(--ink)]">
               Round trips and splitting the cost
             </h2>
@@ -628,10 +641,12 @@ export function FuelCostGuideSection() {
                 share tolls and parking. The calculator counts fuel only.
               </Callout>
             </div>
-          </div>
+            </div>
+          </Reveal>
 
           {/* 08: Monthly and yearly fuel cost */}
-          <div id="annual-cost" className="scroll-mt-24 space-y-5 border-t border-[var(--line)] pt-10">
+          <Reveal>
+            <div id="annual-cost" className="scroll-mt-24 space-y-5 border-t border-[var(--line)] pt-10">
             <div className="space-y-2">
               <h2 className="font-heading text-2xl font-extrabold tracking-tight text-[var(--ink)]">
                 Monthly and yearly fuel cost
@@ -665,10 +680,12 @@ export function FuelCostGuideSection() {
             <p className="text-sm text-[var(--muted)]">
               A better MPG saves more as your yearly miles go up.
             </p>
-          </div>
+            </div>
+          </Reveal>
 
           {/* 09: Fuel cost by vehicle type & Full cost of driving */}
-          <div id="vehicle-type" className="scroll-mt-24 space-y-6 border-t border-[var(--line)] pt-10">
+          <Reveal>
+            <div id="vehicle-type" className="scroll-mt-24 space-y-6 border-t border-[var(--line)] pt-10">
             <div className="space-y-2">
               <h2 className="font-heading text-2xl font-extrabold tracking-tight text-[var(--ink)]">
                 Fuel cost by vehicle type
@@ -728,10 +745,12 @@ export function FuelCostGuideSection() {
                 .
               </p>
             </Card>
-          </div>
+            </div>
+          </Reveal>
 
           {/* 10: How fuel price changes your cost */}
-          <div id="price-impact" className="scroll-mt-24 space-y-4 border-t border-[var(--line)] pt-10">
+          <Reveal>
+            <div id="price-impact" className="scroll-mt-24 space-y-4 border-t border-[var(--line)] pt-10">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-heading text-2xl font-extrabold tracking-tight text-[var(--ink)]">
                 How fuel price changes your cost
@@ -757,10 +776,12 @@ export function FuelCostGuideSection() {
               The result panel shows what a 10% drop or rise in price does to your total. Check a
               current local price before a long drive.
             </p>
-          </div>
+            </div>
+          </Reveal>
 
           {/* 11: Why your real fuel cost can differ + 4-Step Measure + DOE Effects */}
-          <div id="real-mpg" className="scroll-mt-24 space-y-6 border-t border-[var(--line)] pt-10">
+          <Reveal>
+            <div id="real-mpg" className="scroll-mt-24 space-y-6 border-t border-[var(--line)] pt-10">
             <div className="space-y-2">
               <h2 className="font-heading text-2xl font-extrabold tracking-tight text-[var(--ink)]">
                 Why your real fuel cost can differ
@@ -872,10 +893,12 @@ export function FuelCostGuideSection() {
                 </Card>
               </div>
             </div>
-          </div>
+            </div>
+          </Reveal>
 
           {/* 12: Limits, Sources & Oversight */}
-          <div id="limits-sources" className="scroll-mt-24 space-y-6 border-t border-[var(--line)] pt-10">
+          <Reveal>
+            <div id="limits-sources" className="scroll-mt-24 space-y-6 border-t border-[var(--line)] pt-10">
             <Card className="border-s-4 border-s-[var(--average)] bg-[var(--paper)]/50">
               <div className="flex items-center gap-2 text-sm font-bold text-[var(--average)]">
                 <AlertCircle className="h-4 w-4" aria-hidden="true" />
@@ -974,7 +997,8 @@ export function FuelCostGuideSection() {
                 </Card>
               </div>
             </div>
-          </div>
+            </div>
+          </Reveal>
         </div>
 
         {/* Sticky Desktop "On this page" Navigation */}

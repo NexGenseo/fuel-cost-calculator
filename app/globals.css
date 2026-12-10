@@ -146,7 +146,7 @@ h3,
 @keyframes fm-fade-up {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -155,24 +155,45 @@ h3,
 }
 
 .animate-fade-up {
-  animation: fm-fade-up 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fm-fade-up 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.reveal-block {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 440ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 440ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-block.is-visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .hover-lift {
-  transition: transform 150ms ease-out, border-color 150ms ease-out, box-shadow 150ms ease-out;
+  transition:
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms ease-out,
+    box-shadow 220ms ease-out;
 }
 
 @media (hover: hover) {
   .hover-lift:hover {
-    transform: translateY(-2px);
+    transform: translateY(-3px);
     border-color: var(--accent);
-    box-shadow: var(--shadow-pop);
+    box-shadow: 0 12px 28px -6px rgba(108, 59, 244, 0.16);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .reveal-block {
+    opacity: 1;
+    transform: none;
   }
   *,
   *::before,

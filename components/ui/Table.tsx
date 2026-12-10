@@ -36,7 +36,10 @@ export function Table<T>({ columns, rows, getRowKey, caption }: TableProps<T>) {
         </thead>
         <tbody className="divide-y divide-[var(--line)]">
           {rows.map((row, idx) => (
-            <tr key={getRowKey(row, idx)} className="hover:bg-[var(--paper)]/60">
+            <tr
+              key={getRowKey(row, idx)}
+              className="transition-colors duration-150 hover:bg-[var(--surface-2)]/45"
+            >
               {columns.map((col, colIdx) => (
                 <td
                   key={col.key}
