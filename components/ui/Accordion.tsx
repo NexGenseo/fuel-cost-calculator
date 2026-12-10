@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Plus } from "lucide-react";
+import { ChevronDown, Plus } from "lucide-react";
 
 export interface AccordionItem {
   id: string;
@@ -11,9 +11,47 @@ export interface AccordionItem {
 export interface AccordionProps {
   items: ReadonlyArray<AccordionItem>;
   defaultOpenId?: string;
+  variant?: "default" | "guide";
 }
 
-export function Accordion({ items, defaultOpenId }: AccordionProps) {
+export function Accordion({
+  items,
+  defaultOpenId,
+  variant = "default",
+}: AccordionProps) {
+  if (variant === "guide") {
+    return (
+      <div className="divide-y divide-[var(--guide-border)] border-y border-[var(--guide-border)]">
+        {items.map((item) => (
+          <details
+            key={item.id}
+            open={item.id === defaultOpenId}
+            className="group"
+          >
+            <summary className="flex min-h-[48px] w-full cursor-pointer list-none items-center justify-between gap-4 py-4 text-start font-heading text-[18px] font-semibold leading-snug text-[var(--guide-ink)] transition-colors hover:text-[var(--guide-violet)] [&::-webkit-details-marker]:hidden">
+              <span className="flex items-baseline gap-2.5">
+                <span
+                  aria-hidden="true"
+                  className="font-heading text-[16px] font-bold text-[var(--guide-violet)]"
+                >
+                  ?
+                </span>
+                <span>{item.question}</span>
+              </span>
+              <ChevronDown
+                className="h-5 w-5 shrink-0 text-[var(--guide-muted)] transition-transform duration-200 group-open:rotate-180 group-open:text-[var(--guide-violet)]"
+                aria-hidden="true"
+              />
+            </summary>
+            <div className="guide-prose pb-5 pl-6 text-[17px] leading-[1.65] text-[var(--guide-ink)] sm:text-[18px]">
+              {item.answer}
+            </div>
+          </details>
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
       {items.map((item) => (

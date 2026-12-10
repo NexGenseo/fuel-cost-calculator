@@ -41,6 +41,19 @@
   /* Layout */
   --container: 1200px;
   --reading: 760px;
+
+  /* Editorial Guide Palette (Light) */
+  --guide-bg: #ffffff;
+  --guide-chrome: #f6f7fb;
+  --guide-ink: #14181f;
+  --guide-muted: #525a69;
+  --guide-border: #d5d9e4;
+  --guide-zebra: #f8f9fc;
+  --guide-violet: #4f35d2;
+  --guide-teal: #0b7a75;
+  --guide-rust: #b45309;
+  --guide-green: #1f7a3e;
+  --guide-receipt: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -58,6 +71,17 @@
     --display-bg: #101225;
     --shadow-card: 0 6px 24px rgba(0, 0, 0, 0.28);
     --shadow-pop: 0 14px 36px rgba(0, 0, 0, 0.45);
+    --guide-bg: #12141c;
+    --guide-chrome: #181b26;
+    --guide-ink: #e8eaf2;
+    --guide-muted: #a6acc0;
+    --guide-border: #2b3040;
+    --guide-zebra: #171a24;
+    --guide-violet: #b3a8ff;
+    --guide-teal: #5fd3cb;
+    --guide-rust: #f5a25d;
+    --guide-green: #6fd08c;
+    --guide-receipt: #1a1d28;
   }
 }
 
@@ -75,6 +99,17 @@
   --display-bg: #101225;
   --shadow-card: 0 6px 24px rgba(0, 0, 0, 0.28);
   --shadow-pop: 0 14px 36px rgba(0, 0, 0, 0.45);
+  --guide-bg: #12141c;
+  --guide-chrome: #181b26;
+  --guide-ink: #e8eaf2;
+  --guide-muted: #a6acc0;
+  --guide-border: #2b3040;
+  --guide-zebra: #171a24;
+  --guide-violet: #b3a8ff;
+  --guide-teal: #5fd3cb;
+  --guide-rust: #f5a25d;
+  --guide-green: #6fd08c;
+  --guide-receipt: #1a1d28;
 }
 
 *,
@@ -185,6 +220,100 @@ h3,
     border-color: var(--accent);
     box-shadow: 0 12px 28px -6px rgba(108, 59, 244, 0.16);
   }
+}
+
+/* Editorial Guide Typography & Fuel-Pump Receipt Edge */
+.guide-root {
+  background-color: var(--guide-bg);
+  color: var(--guide-ink);
+}
+
+.guide-heading {
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-stretch: semi-condensed;
+}
+
+.guide-prose {
+  font-family: var(--font-source-serif), Georgia, serif;
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--guide-ink);
+}
+
+@media (min-width: 768px) {
+  .guide-prose {
+    font-size: 18px;
+  }
+}
+
+.receipt-paper {
+  position: relative;
+  background-color: var(--guide-receipt);
+  border-inline: 1px solid var(--guide-border);
+  /* Subtle serrated/torn top and bottom edge */
+  -webkit-mask-image:
+    linear-gradient(#000, #000),
+    conic-gradient(from 135deg at 50% 0, #000 90deg, transparent 0),
+    conic-gradient(from -45deg at 50% 100%, #000 90deg, transparent 0);
+  -webkit-mask-position: 0 8px, 0 0, 0 100%;
+  -webkit-mask-size: 100% calc(100% - 16px), 16px 8px, 16px 8px;
+  -webkit-mask-repeat: no-repeat, repeat-x, repeat-x;
+  mask-image:
+    linear-gradient(#000, #000),
+    conic-gradient(from 135deg at 50% 0, #000 90deg, transparent 0),
+    conic-gradient(from -45deg at 50% 100%, #000 90deg, transparent 0);
+  mask-position: 0 8px, 0 0, 0 100%;
+  mask-size: 100% calc(100% - 16px), 16px 8px, 16px 8px;
+  mask-repeat: no-repeat, repeat-x, repeat-x;
+}
+
+/* Infographic Transitions (progressive enhancement: visible by default without JS or reduced motion) */
+.js-ig-motion .ig-bar-x {
+  transform: scaleX(0);
+  transform-box: fill-box;
+  transform-origin: left center;
+  transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1), opacity 150ms ease-out;
+}
+.js-ig-motion .is-in .ig-bar-x {
+  transform: scaleX(1);
+}
+
+.js-ig-motion .ig-val {
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+.js-ig-motion .is-in .ig-val {
+  opacity: 1;
+}
+
+.js-ig-motion .ig-node {
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: opacity 400ms cubic-bezier(0.2, 0.7, 0.2, 1), transform 400ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.js-ig-motion .is-in .ig-node {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.js-ig-motion .ig-line {
+  stroke-dasharray: 600;
+  stroke-dashoffset: 600;
+  transition: stroke-dashoffset 800ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.js-ig-motion .is-in .ig-line {
+  stroke-dashoffset: 0;
+}
+
+.ig-interactive-item {
+  cursor: pointer;
+  transition: opacity 150ms ease-out;
+}
+.ig-has-active .ig-interactive-item:not(.is-active) {
+  opacity: 0.6;
+}
+.ig-has-active .ig-interactive-item.is-active {
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {

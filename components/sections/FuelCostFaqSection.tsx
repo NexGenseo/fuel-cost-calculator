@@ -1,4 +1,4 @@
-import { Accordion, AccordionItem, Reveal } from "@/components/ui";
+import { Accordion, AccordionItem } from "@/components/ui";
 
 export const FUEL_COST_FAQ_ITEMS: ReadonlyArray<{
   id: string;
@@ -108,16 +108,25 @@ export function FuelCostFaqSection() {
   }));
 
   return (
-    <section id="faq" className="container-app scroll-mt-24 py-14 sm:py-16">
-      <Reveal className="reading-col space-y-6">
-        <div className="space-y-2">
-          <h2 className="font-heading text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
-            Frequently asked questions
-          </h2>
-        </div>
+    <section
+      id="faq"
+      className="guide-root scroll-mt-20 border-t border-[var(--guide-border)] bg-[var(--guide-bg)] py-14 sm:py-16"
+    >
+      <div className="container-app">
+        <div className="max-w-[44rem] space-y-6">
+          <div className="space-y-3">
+            <div className="h-[3px] w-full bg-[var(--guide-violet)]" aria-hidden="true" />
+            <h2 className="guide-heading text-[28px] font-bold leading-[1.2] tracking-[-0.015em] text-[var(--guide-ink)] sm:text-[32px]">
+              Frequently asked questions{" "}
+              <span aria-hidden="true" className="text-[var(--guide-violet)]">
+                ?
+              </span>
+            </h2>
+          </div>
 
-        <Accordion items={items} defaultOpenId="fc-faq-trip" />
-      </Reveal>
+          <Accordion items={items} defaultOpenId="fc-faq-trip" variant="guide" />
+        </div>
+      </div>
     </section>
   );
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Archivo, Inter, JetBrains_Mono, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import { ALLOW_INDEXING, SITE_CONFIG } from "@/lib/seo/site";
 
@@ -14,6 +14,20 @@ const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-jetbrains",
+  display: "swap",
+});
+
+const archivo = Archivo({
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  variable: "--font-archivo",
+  display: "swap",
+});
+
+const sourceSerif = Source_Serif_4({
+  subsets: ["latin"],
+  weight: ["400", "600", "700"],
+  variable: "--font-source-serif",
   display: "swap",
 });
 
@@ -43,7 +57,11 @@ export default function RootLayout({
   // If enabled later, gate non-essential scripts behind NEXT_PUBLIC_ENABLE_ANALYTICS
   // and render an equal-weight Accept/Reject consent banner before loading them.
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrains.variable}`} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${inter.variable} ${jetbrains.variable} ${archivo.variable} ${sourceSerif.variable}`}
+      suppressHydrationWarning
+    >
       <body>{children}</body>
     </html>
   );
