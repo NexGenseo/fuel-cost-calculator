@@ -11,3 +11,4 @@ export * from "./driveCost";
 export * from "./budget";
 export * from "./fillup";
 export * from "./presets";
+export * from "./currency";

@@ -26,6 +26,7 @@ export function FuelCostCalculatorShell() {
   const [activeTab, setActiveTab] = React.useState<FuelCostTabId>("drive");
   const [localeDefaults, setLocaleDefaults] = React.useState(SSR_DEFAULT_LOCALE);
   const [currency, setCurrency] = React.useState<CurrencyCode>(SSR_DEFAULT_LOCALE.currency);
+  const [currencyChangeSeq, setCurrencyChangeSeq] = React.useState(0);
   const [userChangedCurrency, setUserChangedCurrency] = React.useState(false);
   const [initialHash, setInitialHash] = React.useState<CostHashState | null>(null);
   const [toastMsg, setToastMsg] = React.useState<string | null>(null);
@@ -162,6 +163,7 @@ export function FuelCostCalculatorShell() {
                 onChange={(e) => {
                   setCurrency(e.target.value as CurrencyCode);
                   setUserChangedCurrency(true);
+                  setCurrencyChangeSeq((s) => s + 1);
                 }}
                 options={CURRENCY_OPTIONS}
                 className="min-w-[120px]"
@@ -183,6 +185,7 @@ export function FuelCostCalculatorShell() {
             {activeTab === "drive" ? (
               <DriveCostTab
                 currency={currency}
+                currencyChangeSeq={currencyChangeSeq}
                 locale={localeDefaults.locale}
                 defaultDistanceUnit={localeDefaults.distanceUnit}
                 defaultVolumeUnit={localeDefaults.volumeUnit}
@@ -196,6 +199,7 @@ export function FuelCostCalculatorShell() {
             {activeTab === "budget" ? (
               <GasBudgetTab
                 currency={currency}
+                currencyChangeSeq={currencyChangeSeq}
                 locale={localeDefaults.locale}
                 defaultDistanceUnit={localeDefaults.distanceUnit}
                 defaultVolumeUnit={localeDefaults.volumeUnit}
@@ -209,6 +213,7 @@ export function FuelCostCalculatorShell() {
             {activeTab === "fillup" ? (
               <FillUpCostTab
                 currency={currency}
+                currencyChangeSeq={currencyChangeSeq}
                 locale={localeDefaults.locale}
                 defaultDistanceUnit={localeDefaults.distanceUnit}
                 defaultVolumeUnit={localeDefaults.volumeUnit}

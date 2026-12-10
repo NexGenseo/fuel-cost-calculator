@@ -3,6 +3,7 @@
 import * as React from "react";
 import { ChevronDown, RotateCcw } from "lucide-react";
 import {
+  CURRENCY_CONFIG,
   CurrencyCode,
   DISTANCE_UNIT_LABELS,
   DistanceUnit,
@@ -12,11 +13,17 @@ import {
   VolumeUnit,
   VehiclePresetId,
   calculateDriveCost,
+  convertEconomy,
   formatCurrency,
   formatNumber,
+  fromKm,
   getPresetEconomy,
+  parseNonNegativeNumber,
   parsePositiveInteger,
   parsePositiveNumber,
+  priceToPerLitre,
+  toKm,
+  toLitres,
 } from "@/lib/calc";
 import { Button, Chip, Input, SegmentedControl } from "@/components/ui";
 import { CostHashState, encodeCostHash } from "./costTypes";
@@ -32,6 +39,7 @@ export interface LiveSummary {
 
 export interface DriveCostTabProps {
   currency: CurrencyCode;
+  currencyChangeSeq: number;
   locale: string;
   defaultDistanceUnit: DistanceUnit;
   defaultVolumeUnit: VolumeUnit;
@@ -42,16 +50,23 @@ export interface DriveCostTabProps {
   resultRef?: React.RefObject<HTMLDivElement | null>;
 }
 
-function getDefaults(du: DistanceUnit, vu: VolumeUnit, eu: EconomyUnit) {
+function getDefaults(
+  du: DistanceUnit,
+  vu: VolumeUnit,
+  eu: EconomyUnit,
+  currency: CurrencyCode,
+) {
   const distance = du === "mi" ? "300" : "480";
   const economy =
     eu === "mpg_us" ? "32" : eu === "mpg_uk" ? "38.4" : eu === "km_per_l" ? "13.5" : "7.4";
-  const price = vu === "L" ? "1.80" : vu === "gal_uk" ? "6.50" : "3.60";
+  const curCfg = CURRENCY_CONFIG[currency];
+  const price = curCfg.priceUnit === vu ? curCfg.examplePrice : vu === "L" ? "1.80" : vu === "gal_uk" ? "6.50" : "3.60";
   return { distance, economy, price };
 }
 
 export function DriveCostTab({
   currency,
+  currencyChangeSeq,
   locale,
   defaultDistanceUnit,
   defaultVolumeUnit,
@@ -61,7 +76,7 @@ export function DriveCostTab({
   onLiveSummary,
   resultRef,
 }: DriveCostTabProps) {
-  const defs = getDefaults(defaultDistanceUnit, defaultVolumeUnit, defaultEconomyUnit);
+  const defs = getDefaults(defaultDistanceUnit, defaultVolumeUnit, defaultEconomyUnit, currency);
   const [distanceRaw, setDistanceRaw] = React.useState(initialHash?.d ?? defs.distance);
   const [distanceUnit, setDistanceUnit] = React.useState<DistanceUnit>(
     initialHash?.du ?? defaultDistanceUnit,
@@ -81,10 +96,11 @@ export function DriveCostTab({
   const [activePreset, setActivePreset] = React.useState<VehiclePresetId | null>(null);
   const [showWeekly, setShowWeekly] = React.useState(false);
   const [userEdited, setUserEdited] = React.useState(Boolean(initialHash?.d));
+  const handledCurrencySeq = React.useRef(currencyChangeSeq);
 
   React.useEffect(() => {
     if (!userEdited) {
-      const next = getDefaults(defaultDistanceUnit, defaultVolumeUnit, defaultEconomyUnit);
+      const next = getDefaults(defaultDistanceUnit, defaultVolumeUnit, defaultEconomyUnit, currency);
       setDistanceRaw(next.distance);
       setDistanceUnit(defaultDistanceUnit);
       setEconomyRaw(next.economy);
@@ -92,7 +108,17 @@ export function DriveCostTab({
       setPriceRaw(next.price);
       setPriceUnit(defaultVolumeUnit);
     }
-  }, [defaultDistanceUnit, defaultVolumeUnit, defaultEconomyUnit, userEdited]);
+  }, [defaultDistanceUnit, defaultVolumeUnit, defaultEconomyUnit, currency, userEdited]);
+
+  React.useEffect(() => {
+    if (currencyChangeSeq > handledCurrencySeq.current) {
+      handledCurrencySeq.current = currencyChangeSeq;
+      const curCfg = CURRENCY_CONFIG[currency];
+      setPriceRaw(curCfg.examplePrice);
+      setPriceUnit(curCfg.priceUnit);
+      setUserEdited(true);
+    }
+  }, [currency, currencyChangeSeq]);
 
   const debounced = useDebouncedValue(
     { distanceRaw, distanceUnit, economyRaw, economyUnit, priceRaw, priceUnit, roundTrip, peopleRaw },
@@ -101,7 +127,7 @@ export function DriveCostTab({
 
   const parsedDistance = parsePositiveNumber(debounced.distanceRaw, "Distance");
   const parsedEconomy = parsePositiveNumber(debounced.economyRaw, "Fuel economy");
-  const parsedPrice = parsePositiveNumber(debounced.priceRaw, "Fuel price");
+  const parsedPrice = parseNonNegativeNumber(debounced.priceRaw, "Fuel price");
   const parsedPeople = parsePositiveInteger(debounced.peopleRaw, "People sharing");
 
   const canCompute =
@@ -126,15 +152,15 @@ export function DriveCostTab({
       : result.costPerKm
     : null;
   const perDistUnit = debounced.distanceUnit === "mi" ? "mi" : "km";
+  const perDistDecimals = CURRENCY_CONFIG[currency].perDistDecimals;
 
-  // Debounced screen-reader announcement (~450ms) so aria-live is not flooded while typing
   const liveAnnouncement = useDebouncedValue(
     result && perDistValue !== null
       ? `Total gas cost ${formatCurrency(result.totalCost, currency, locale)}, ${formatCurrency(
           perDistValue,
           currency,
           locale,
-          4,
+          perDistDecimals,
         )} per ${perDistUnit}.`
       : "Enter your numbers to see the cost.",
     450,
@@ -149,19 +175,57 @@ export function DriveCostTab({
     onLiveSummary({
       label: "Total gas cost",
       primary: formatCurrency(result.totalCost, currency, locale),
-      secondary: `${formatCurrency(perDistValue, currency, locale, 4)} / ${perDistUnit}`,
+      secondary: `${formatCurrency(perDistValue, currency, locale, perDistDecimals)} / ${perDistUnit}`,
     });
-  }, [result, perDistValue, perDistUnit, currency, locale, onLiveSummary]);
+  }, [result, perDistValue, perDistUnit, perDistDecimals, currency, locale, onLiveSummary]);
 
   const handleSelectPreset = (id: VehiclePresetId) => {
     const val = getPresetEconomy(id, economyUnit);
-    setEconomyRaw(val.toFixed(1));
+    setEconomyRaw(Number(val.toFixed(2)).toString());
     setActivePreset(id);
     setUserEdited(true);
   };
 
+  const handleDistanceUnitChange = (nextUnit: DistanceUnit) => {
+    if (nextUnit === distanceUnit) return;
+    const parsed = parsePositiveNumber(distanceRaw, "Distance");
+    if (parsed.ok) {
+      const converted = fromKm(toKm(parsed.value, distanceUnit), nextUnit);
+      setDistanceRaw(Number(converted.toFixed(1)).toString());
+    }
+    setDistanceUnit(nextUnit);
+    setUserEdited(true);
+  };
+
+  const handleEconomyUnitChange = (nextUnit: EconomyUnit) => {
+    if (nextUnit === economyUnit) return;
+    if (activePreset) {
+      const val = getPresetEconomy(activePreset, nextUnit);
+      setEconomyRaw(Number(val.toFixed(2)).toString());
+    } else {
+      const parsed = parsePositiveNumber(economyRaw, "Fuel economy");
+      if (parsed.ok) {
+        const converted = convertEconomy(parsed.value, economyUnit, nextUnit);
+        setEconomyRaw(Number(converted.toFixed(2)).toString());
+      }
+    }
+    setEconomyUnit(nextUnit);
+    setUserEdited(true);
+  };
+
+  const handlePriceUnitChange = (nextUnit: VolumeUnit) => {
+    if (nextUnit === priceUnit) return;
+    const parsed = parseNonNegativeNumber(priceRaw, "Fuel price");
+    if (parsed.ok) {
+      const converted = priceToPerLitre(parsed.value, priceUnit) * toLitres(1, nextUnit);
+      setPriceRaw(converted.toFixed(2));
+    }
+    setPriceUnit(nextUnit);
+    setUserEdited(true);
+  };
+
   const handleReset = () => {
-    const next = getDefaults(defaultDistanceUnit, defaultVolumeUnit, defaultEconomyUnit);
+    const next = getDefaults(defaultDistanceUnit, defaultVolumeUnit, defaultEconomyUnit, currency);
     setDistanceRaw(next.distance);
     setDistanceUnit(defaultDistanceUnit);
     setEconomyRaw(next.economy);
@@ -218,11 +282,14 @@ export function DriveCostTab({
       )}`
     : "";
 
+  const curCfg = CURRENCY_CONFIG[currency];
+  const priceHint = `Example price (${formatCurrency(Number(curCfg.examplePrice), currency, locale)}/${
+    VOLUME_UNIT_LABELS[curCfg.priceUnit]
+  }). Enter what you pay.`;
+
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-8">
-      {/* Form column (max-w 720px on desktop) */}
       <div className="min-w-0 max-w-[720px] space-y-3.5">
-        {/* Vehicle presets: horizontally scrollable chip row */}
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <span className="text-[14px] font-semibold text-[var(--calc-ink)]">
@@ -263,10 +330,7 @@ export function DriveCostTab({
               ariaLabel="Distance unit"
               options={DISTANCE_OPTIONS}
               value={distanceUnit}
-              onChange={(u) => {
-                setDistanceUnit(u);
-                setUserEdited(true);
-              }}
+              onChange={handleDistanceUnitChange}
             />
           }
           error={!parsedDistance.ok ? parsedDistance.error : undefined}
@@ -289,13 +353,7 @@ export function DriveCostTab({
               ariaLabel="Fuel economy unit"
               options={ECONOMY_OPTIONS}
               value={economyUnit}
-              onChange={(u) => {
-                setEconomyUnit(u);
-                if (activePreset) {
-                  setEconomyRaw(getPresetEconomy(activePreset, u).toFixed(1));
-                }
-                setUserEdited(true);
-              }}
+              onChange={handleEconomyUnitChange}
             />
           }
           error={!parsedEconomy.ok ? parsedEconomy.error : undefined}
@@ -311,23 +369,19 @@ export function DriveCostTab({
             setPriceRaw(e.target.value);
             setUserEdited(true);
           }}
-          hint="Example price. Enter what you pay."
+          hint={priceHint}
           labelRight={
             <SegmentedControl
               variant="cost"
               ariaLabel="Fuel price unit"
               options={VOLUME_OPTIONS}
               value={priceUnit}
-              onChange={(u) => {
-                setPriceUnit(u);
-                setUserEdited(true);
-              }}
+              onChange={handlePriceUnitChange}
             />
           }
           error={!parsedPrice.ok ? parsedPrice.error : undefined}
         />
 
-        {/* Trip type and People sharing side by side on one row */}
         <div className="grid grid-cols-1 items-start gap-3 min-[350px]:grid-cols-[1fr_120px]">
           <div className="flex flex-col gap-1.5">
             <span className="text-[14px] font-semibold leading-snug text-[var(--calc-ink)]">
@@ -364,7 +418,6 @@ export function DriveCostTab({
         </div>
       </div>
 
-      {/* Flat result panel inside the same card */}
       <div
         ref={resultRef}
         id="calc-result-panel"
@@ -408,7 +461,7 @@ export function DriveCostTab({
                       debounced.distanceUnit === "mi" ? result.costPerMile : result.costPerKm,
                       currency,
                       locale,
-                      4,
+                      perDistDecimals,
                     )}
                   </div>
                 </div>
@@ -468,7 +521,10 @@ export function DriveCostTab({
                   onClick={() => setShowWeekly((s) => !s)}
                   className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 text-[13px] font-semibold text-[var(--calc-muted)] hover:text-[var(--calc-ink)]"
                 >
-                  <span>If you drive this every week</span>
+                  <span>
+                    If you drive this every week (
+                    {debounced.roundTrip === "round_trip" ? "round trip" : "one way"})
+                  </span>
                   <ChevronDown
                     className={`h-3.5 w-3.5 transition-transform ${showWeekly ? "rotate-180" : ""}`}
                     aria-hidden="true"
@@ -506,7 +562,8 @@ export function DriveCostTab({
             </>
           ) : (
             <div className="flex flex-1 flex-col items-center justify-center text-center">
-              <p className="text-[16px] font-semibold text-[var(--calc-ink)]">
+              <div className="tabular-nums text-[36px] font-bold text-[var(--calc-muted)]">—</div>
+              <p className="mt-1 text-[16px] font-semibold text-[var(--calc-ink)]">
                 Enter your numbers to see the cost
               </p>
               <p className="mt-1 text-[14px] text-[var(--calc-muted)]">

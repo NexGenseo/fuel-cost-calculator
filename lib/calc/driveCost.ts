@@ -47,8 +47,8 @@ export function calculateDriveCost(input: DriveCostInput): DriveCostResult {
   if (!Number.isFinite(input.economy) || input.economy <= 0) {
     throw new Error("Fuel economy must be greater than zero.");
   }
-  if (!Number.isFinite(input.price) || input.price <= 0) {
-    throw new Error("Fuel price must be greater than zero.");
+  if (!Number.isFinite(input.price) || input.price < 0) {
+    throw new Error("Fuel price cannot be negative.");
   }
 
   const people = input.people ?? 1;

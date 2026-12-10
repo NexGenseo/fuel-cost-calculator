@@ -48,8 +48,8 @@ export function calculateFillupCost(input: FillupCostInput): FillupCostResult {
   if (!Number.isFinite(input.tankSize) || input.tankSize <= 0) {
     throw new Error("Tank size must be greater than zero.");
   }
-  if (!Number.isFinite(input.price) || input.price <= 0) {
-    throw new Error("Fuel price must be greater than zero.");
+  if (!Number.isFinite(input.price) || input.price < 0) {
+    throw new Error("Fuel price cannot be negative.");
   }
 
   const fractionLeft = TANK_LEVEL_FRACTIONS[input.fuelLeft];

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { RotateCcw } from "lucide-react";
 import {
+  CURRENCY_CONFIG,
   CurrencyCode,
   DistanceUnit,
   EconomyUnit,
@@ -11,10 +12,15 @@ import {
   VOLUME_UNIT_LABELS,
   VolumeUnit,
   calculateFillupCost,
+  convertEconomy,
   formatCurrency,
   formatNumber,
+  fromLitres,
+  parseNonNegativeNumber,
   parseOptionalPositiveNumber,
   parsePositiveNumber,
+  priceToPerLitre,
+  toLitres,
 } from "@/lib/calc";
 import { Button, Input, SegmentedControl } from "@/components/ui";
 import { CostHashState, encodeCostHash } from "./costTypes";
@@ -25,6 +31,7 @@ import { useDebouncedValue } from "./useDebouncedValue";
 
 export interface FillUpCostTabProps {
   currency: CurrencyCode;
+  currencyChangeSeq: number;
   locale: string;
   defaultDistanceUnit: DistanceUnit;
   defaultVolumeUnit: VolumeUnit;
@@ -37,13 +44,14 @@ export interface FillUpCostTabProps {
 
 const TANK_LEVEL_OPTIONS: ReadonlyArray<{ value: TankLevelKey; label: string }> = [
   { value: "empty", label: "Empty" },
-  { value: "quarter", label: "1/4" },
-  { value: "half", label: "1/2" },
-  { value: "three_quarters", label: "3/4" },
+  { value: "quarter", label: "1/4 full" },
+  { value: "half", label: "1/2 full" },
+  { value: "three_quarters", label: "3/4 full" },
 ];
 
 export function FillUpCostTab({
   currency,
+  currencyChangeSeq,
   locale,
   defaultDistanceUnit,
   defaultVolumeUnit,
@@ -53,8 +61,16 @@ export function FillUpCostTab({
   onLiveSummary,
   resultRef,
 }: FillUpCostTabProps) {
+  const curCfg = CURRENCY_CONFIG[currency];
   const defaultTank = defaultVolumeUnit === "L" ? "50" : "12";
-  const defaultPrice = defaultVolumeUnit === "L" ? "1.80" : defaultVolumeUnit === "gal_uk" ? "6.50" : "3.60";
+  const defaultPrice =
+    curCfg.priceUnit === defaultVolumeUnit
+      ? curCfg.examplePrice
+      : defaultVolumeUnit === "L"
+        ? "1.80"
+        : defaultVolumeUnit === "gal_uk"
+          ? "6.50"
+          : "3.60";
   const defaultEcon =
     defaultEconomyUnit === "mpg_us"
       ? "32"
@@ -76,12 +92,22 @@ export function FillUpCostTab({
     initialHash?.eu ?? defaultEconomyUnit,
   );
   const [userEdited, setUserEdited] = React.useState(Boolean(initialHash?.t));
+  const handledCurrencySeq = React.useRef(currencyChangeSeq);
 
   React.useEffect(() => {
     if (!userEdited) {
+      const cfg = CURRENCY_CONFIG[currency];
       setTankRaw(defaultVolumeUnit === "L" ? "50" : "12");
       setTankUnit(defaultVolumeUnit);
-      setPriceRaw(defaultVolumeUnit === "L" ? "1.80" : defaultVolumeUnit === "gal_uk" ? "6.50" : "3.60");
+      setPriceRaw(
+        cfg.priceUnit === defaultVolumeUnit
+          ? cfg.examplePrice
+          : defaultVolumeUnit === "L"
+            ? "1.80"
+            : defaultVolumeUnit === "gal_uk"
+              ? "6.50"
+              : "3.60",
+      );
       setPriceUnit(defaultVolumeUnit);
       setEconomyRaw(
         defaultEconomyUnit === "mpg_us"
@@ -94,7 +120,17 @@ export function FillUpCostTab({
       );
       setEconomyUnit(defaultEconomyUnit);
     }
-  }, [defaultVolumeUnit, defaultEconomyUnit, userEdited]);
+  }, [defaultVolumeUnit, defaultEconomyUnit, currency, userEdited]);
+
+  React.useEffect(() => {
+    if (currencyChangeSeq > handledCurrencySeq.current) {
+      handledCurrencySeq.current = currencyChangeSeq;
+      const cfg = CURRENCY_CONFIG[currency];
+      setPriceRaw(cfg.examplePrice);
+      setPriceUnit(cfg.priceUnit);
+      setUserEdited(true);
+    }
+  }, [currency, currencyChangeSeq]);
 
   const debounced = useDebouncedValue(
     { tankRaw, tankUnit, fuelLeft, priceRaw, priceUnit, economyRaw, economyUnit },
@@ -102,7 +138,7 @@ export function FillUpCostTab({
   );
 
   const parsedTank = parsePositiveNumber(debounced.tankRaw, "Tank size");
-  const parsedPrice = parsePositiveNumber(debounced.priceRaw, "Fuel price");
+  const parsedPrice = parseNonNegativeNumber(debounced.priceRaw, "Fuel price");
   const parsedEconomy = parseOptionalPositiveNumber(debounced.economyRaw, "Fuel economy");
 
   const canCompute = parsedTank.ok && parsedPrice.ok && parsedEconomy.ok;
@@ -202,6 +238,43 @@ export function FillUpCostTab({
 
   const preferMiles = defaultDistanceUnit === "mi";
 
+  const handleTankUnitChange = (nextUnit: VolumeUnit) => {
+    if (nextUnit === tankUnit) return;
+    const parsed = parsePositiveNumber(tankRaw, "Tank size");
+    if (parsed.ok) {
+      const converted = fromLitres(toLitres(parsed.value, tankUnit), nextUnit);
+      setTankRaw(Number(converted.toFixed(1)).toString());
+    }
+    setTankUnit(nextUnit);
+    setUserEdited(true);
+  };
+
+  const handlePriceUnitChange = (nextUnit: VolumeUnit) => {
+    if (nextUnit === priceUnit) return;
+    const parsed = parseNonNegativeNumber(priceRaw, "Fuel price");
+    if (parsed.ok) {
+      const converted = priceToPerLitre(parsed.value, priceUnit) * toLitres(1, nextUnit);
+      setPriceRaw(converted.toFixed(2));
+    }
+    setPriceUnit(nextUnit);
+    setUserEdited(true);
+  };
+
+  const handleEconomyUnitChange = (nextUnit: EconomyUnit) => {
+    if (nextUnit === economyUnit) return;
+    const parsed = parsePositiveNumber(economyRaw, "Fuel economy");
+    if (parsed.ok) {
+      const converted = convertEconomy(parsed.value, economyUnit, nextUnit);
+      setEconomyRaw(Number(converted.toFixed(2)).toString());
+    }
+    setEconomyUnit(nextUnit);
+    setUserEdited(true);
+  };
+
+  const priceHint = `Example price (${formatCurrency(Number(curCfg.examplePrice), currency, locale)}/${
+    VOLUME_UNIT_LABELS[curCfg.priceUnit]
+  }). Enter what you pay.`;
+
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-8">
       <div className="min-w-0 max-w-[720px] space-y-3.5">
@@ -221,11 +294,7 @@ export function FillUpCostTab({
               ariaLabel="Tank volume unit"
               options={VOLUME_OPTIONS}
               value={tankUnit}
-              onChange={(u) => {
-                setTankUnit(u);
-                setPriceUnit(u);
-                setUserEdited(true);
-              }}
+              onChange={handleTankUnitChange}
             />
           }
           error={!parsedTank.ok ? parsedTank.error : undefined}
@@ -233,11 +302,11 @@ export function FillUpCostTab({
 
         <div className="flex flex-col gap-1.5">
           <span className="text-[14px] font-semibold leading-snug text-[var(--calc-ink)]">
-            Fuel left now
+            Tank is currently
           </span>
           <SegmentedControl
             variant="cost"
-            ariaLabel="Fuel left in tank"
+            ariaLabel="Tank is currently"
             options={TANK_LEVEL_OPTIONS}
             value={fuelLeft}
             onChange={setFuelLeft}
@@ -254,17 +323,14 @@ export function FillUpCostTab({
             setPriceRaw(e.target.value);
             setUserEdited(true);
           }}
-          hint="Example price. Enter what you pay."
+          hint={priceHint}
           labelRight={
             <SegmentedControl
               variant="cost"
               ariaLabel="Fuel price unit"
               options={VOLUME_OPTIONS}
               value={priceUnit}
-              onChange={(u) => {
-                setPriceUnit(u);
-                setUserEdited(true);
-              }}
+              onChange={handlePriceUnitChange}
             />
           }
           error={!parsedPrice.ok ? parsedPrice.error : undefined}
@@ -286,10 +352,7 @@ export function FillUpCostTab({
               ariaLabel="Fuel economy unit"
               options={ECONOMY_OPTIONS}
               value={economyUnit}
-              onChange={(u) => {
-                setEconomyUnit(u);
-                setUserEdited(true);
-              }}
+              onChange={handleEconomyUnitChange}
             />
           }
           error={!parsedEconomy.ok ? parsedEconomy.error : undefined}
@@ -371,7 +434,8 @@ export function FillUpCostTab({
             </>
           ) : (
             <div className="flex flex-1 flex-col items-center justify-center text-center">
-              <p className="text-[16px] font-semibold text-[var(--calc-ink)]">
+              <div className="tabular-nums text-[36px] font-bold text-[var(--calc-muted)]">—</div>
+              <p className="mt-1 text-[16px] font-semibold text-[var(--calc-ink)]">
                 Enter your numbers to see the cost
               </p>
               <p className="mt-1 text-[14px] text-[var(--calc-muted)]">

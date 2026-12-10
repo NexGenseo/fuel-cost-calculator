@@ -1,11 +1,20 @@
 import { describe, expect, it } from "vitest";
 import {
+  CURRENCY_CONFIG,
   calculateDriveCost,
   calculateFillupCost,
   calculateGasBudget,
+  convertEconomy,
+  formatCurrency,
+  fromKm,
+  fromLitres,
   getPresetEconomy,
+  parseNonNegativeNumber,
   parsePositiveInteger,
   parsePositiveNumber,
+  priceToPerLitre,
+  toKm,
+  toLitres,
 } from "./index";
 
 describe("calculateDriveCost", () => {
@@ -123,10 +132,21 @@ describe("calculateDriveCost", () => {
         roundTrip: false,
         economy: 30,
         economyUnit: "mpg_us",
-        price: 0,
+        price: -1,
         priceUnit: "gal_us",
       }),
     ).toThrow();
+    expect(
+      calculateDriveCost({
+        distance: 100,
+        distanceUnit: "mi",
+        roundTrip: false,
+        economy: 30,
+        economyUnit: "mpg_us",
+        price: 0,
+        priceUnit: "gal_us",
+      }).totalCost,
+    ).toBe(0);
     expect(() =>
       calculateDriveCost({
         distance: 100,
@@ -244,10 +264,19 @@ describe("calculateFillupCost", () => {
         tankSize: 50,
         tankUnit: "L",
         fuelLeft: "half",
-        price: 0,
+        price: -1,
         priceUnit: "L",
       }),
     ).toThrow();
+    expect(
+      calculateFillupCost({
+        tankSize: 50,
+        tankUnit: "L",
+        fuelLeft: "half",
+        price: 0,
+        priceUnit: "L",
+      }).costToFill,
+    ).toBe(0);
   });
 });
 
@@ -327,10 +356,136 @@ describe("vehicle presets & input parsing edge cases", () => {
 
   it("handles edge-case strings cleanly", () => {
     expect(parsePositiveNumber("3,95", "Price")).toEqual({ ok: true, value: 3.95 });
+    expect(parsePositiveNumber("1,000", "Distance")).toEqual({ ok: true, value: 1000 });
+    expect(parsePositiveNumber("5,000", "Budget")).toEqual({ ok: true, value: 5000 });
+    expect(parseNonNegativeNumber("0", "Price")).toEqual({ ok: true, value: 0 });
+    expect(parseNonNegativeNumber("-1", "Price").ok).toBe(false);
     expect(parsePositiveNumber("", "Price").ok).toBe(false);
     expect(parsePositiveNumber("0", "Price").ok).toBe(false);
     expect(parsePositiveNumber("-10", "Price").ok).toBe(false);
     expect(parsePositiveNumber("999999999999", "Price").ok).toBe(false);
     expect(parsePositiveInteger("0", "People").ok).toBe(false);
+  });
+
+  it("round-trips toLitres and fromLitres in L, US gal, and UK gal", () => {
+    for (const unit of ["L", "gal_us", "gal_uk"] as const) {
+      expect(fromLitres(toLitres(12.5, unit), unit)).toBeCloseTo(12.5, 9);
+    }
+  });
+
+  it("verifies unit conversions, presets, currency formatting, and acceptance scenarios", () => {
+    // Sedan preset
+    expect(getPresetEconomy("sedan", "mpg_us")).toBeCloseTo(30, 4);
+    expect(getPresetEconomy("sedan", "l_per_100km")).toBeCloseTo(7.84, 2);
+
+    // Unit conversions on change
+    expect(fromKm(toKm(300, "mi"), "km")).toBeCloseTo(482.8, 1);
+    expect(convertEconomy(32, "mpg_us", "l_per_100km")).toBeCloseTo(7.35, 2);
+    expect(priceToPerLitre(3.6, "gal_us") * toLitres(1, "L")).toBeCloseTo(0.95, 2);
+
+    // US: 300 mi, 32 MPG (US), $3.60/gal
+    const us = calculateDriveCost({
+      distance: 300,
+      distanceUnit: "mi",
+      roundTrip: false,
+      economy: 32,
+      economyUnit: "mpg_us",
+      price: 3.6,
+      priceUnit: "gal_us",
+      people: 1,
+    });
+    expect(us.fuelUsedInPriceUnit).toBeCloseTo(9.375, 3);
+    expect(us.totalCost).toBeCloseTo(33.75, 2);
+    expect(us.costPerMile).toBeCloseTo(0.1125, 4);
+    expect(us.roundTripCost).toBeCloseTo(67.5, 2);
+
+    // US: round trip, 3 people
+    const usSplit = calculateDriveCost({
+      distance: 300,
+      distanceUnit: "mi",
+      roundTrip: true,
+      economy: 32,
+      economyUnit: "mpg_us",
+      price: 3.6,
+      priceUnit: "gal_us",
+      people: 3,
+    });
+    expect(usSplit.costPerPerson).toBeCloseTo(22.5, 2);
+
+    // UK: 300 mi, 32 MPG (UK), $4.00 per UK gal -> $37.50
+    const uk = calculateDriveCost({
+      distance: 300,
+      distanceUnit: "mi",
+      roundTrip: false,
+      economy: 32,
+      economyUnit: "mpg_uk",
+      price: 4.0,
+      priceUnit: "gal_uk",
+    });
+    expect(uk.totalCost).toBeCloseTo(37.5, 2);
+
+    // Mixed: 300 mi, 32 MPG (US), $0.95 per L -> $33.71
+    const mixed = calculateDriveCost({
+      distance: 300,
+      distanceUnit: "mi",
+      roundTrip: false,
+      economy: 32,
+      economyUnit: "mpg_us",
+      price: 0.95,
+      priceUnit: "L",
+    });
+    expect(mixed.totalCost).toBeCloseTo(33.71, 2);
+
+    // PKR: 375 km, 12 km/L, Rs 315/L -> 31.25 L, 9,843.75 (0 dec = 9,844), 26.25/km
+    const pkr = calculateDriveCost({
+      distance: 375,
+      distanceUnit: "km",
+      roundTrip: false,
+      economy: 12,
+      economyUnit: "km_per_l",
+      price: 315,
+      priceUnit: "L",
+    });
+    expect(pkr.fuelUsedLitres).toBeCloseTo(31.25, 2);
+    expect(pkr.totalCost).toBeCloseTo(9843.75, 2);
+    expect(pkr.costPerKm).toBeCloseTo(26.25, 2);
+    expect(formatCurrency(pkr.totalCost, "PKR", "en-US")).toContain("9,844");
+    expect(formatCurrency(pkr.costPerKm, "PKR", "en-US", CURRENCY_CONFIG.PKR.perDistDecimals)).toContain(
+      "26.25",
+    );
+
+    // PKR: round trip, 4 people -> 19,688 total, 4,922 each
+    const pkrSplit = calculateDriveCost({
+      distance: 375,
+      distanceUnit: "km",
+      roundTrip: true,
+      economy: 12,
+      economyUnit: "km_per_l",
+      price: 315,
+      priceUnit: "L",
+      people: 4,
+    });
+    expect(formatCurrency(pkrSplit.totalCost, "PKR", "en-US")).toContain("19,688");
+    expect(formatCurrency(pkrSplit.costPerPerson, "PKR", "en-US")).toContain("4,922");
+
+    // PKR: gas budget Rs 5,000 at 12 km/L and Rs 315/L -> 190.5 km
+    const pkrBudget = calculateGasBudget({
+      budget: 5000,
+      price: 315,
+      priceUnit: "L",
+      economy: 12,
+      economyUnit: "km_per_l",
+    });
+    expect(pkrBudget.distanceKm).toBeCloseTo(190.5, 1);
+
+    // PKR: fill-up, 35 L tank, 1/4 full, Rs 315/L -> Rs 8,269
+    const pkrFill = calculateFillupCost({
+      tankSize: 35,
+      tankUnit: "L",
+      fuelLeft: "quarter",
+      price: 315,
+      priceUnit: "L",
+    });
+    expect(formatCurrency(pkrFill.costToFill, "PKR", "en-US")).toContain("8,269");
   });
 });

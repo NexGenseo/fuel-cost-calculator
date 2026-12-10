@@ -3,15 +3,19 @@
 import * as React from "react";
 import { RotateCcw } from "lucide-react";
 import {
+  CURRENCY_CONFIG,
   CurrencyCode,
   DistanceUnit,
   EconomyUnit,
   VOLUME_UNIT_LABELS,
   VolumeUnit,
   calculateGasBudget,
+  convertEconomy,
   formatCurrency,
   formatNumber,
   parsePositiveNumber,
+  priceToPerLitre,
+  toLitres,
 } from "@/lib/calc";
 import { Button, Chip, Input, SegmentedControl } from "@/components/ui";
 import { CostHashState, encodeCostHash } from "./costTypes";
@@ -22,6 +26,7 @@ import { useDebouncedValue } from "./useDebouncedValue";
 
 export interface GasBudgetTabProps {
   currency: CurrencyCode;
+  currencyChangeSeq: number;
   locale: string;
   defaultDistanceUnit: DistanceUnit;
   defaultVolumeUnit: VolumeUnit;
@@ -36,6 +41,7 @@ const BUDGET_PRESETS = [10, 20, 30, 50, 100] as const;
 
 export function GasBudgetTab({
   currency,
+  currencyChangeSeq,
   locale,
   defaultDistanceUnit,
   defaultVolumeUnit,
@@ -45,7 +51,15 @@ export function GasBudgetTab({
   onLiveSummary,
   resultRef,
 }: GasBudgetTabProps) {
-  const defaultPrice = defaultVolumeUnit === "L" ? "1.80" : defaultVolumeUnit === "gal_uk" ? "6.50" : "3.60";
+  const curCfg = CURRENCY_CONFIG[currency];
+  const defaultPrice =
+    curCfg.priceUnit === defaultVolumeUnit
+      ? curCfg.examplePrice
+      : defaultVolumeUnit === "L"
+        ? "1.80"
+        : defaultVolumeUnit === "gal_uk"
+          ? "6.50"
+          : "3.60";
   const defaultEcon =
     defaultEconomyUnit === "mpg_us"
       ? "32"
@@ -65,10 +79,20 @@ export function GasBudgetTab({
     initialHash?.eu ?? defaultEconomyUnit,
   );
   const [userEdited, setUserEdited] = React.useState(Boolean(initialHash?.b));
+  const handledCurrencySeq = React.useRef(currencyChangeSeq);
 
   React.useEffect(() => {
     if (!userEdited) {
-      setPriceRaw(defaultVolumeUnit === "L" ? "1.80" : defaultVolumeUnit === "gal_uk" ? "6.50" : "3.60");
+      const cfg = CURRENCY_CONFIG[currency];
+      setPriceRaw(
+        cfg.priceUnit === defaultVolumeUnit
+          ? cfg.examplePrice
+          : defaultVolumeUnit === "L"
+            ? "1.80"
+            : defaultVolumeUnit === "gal_uk"
+              ? "6.50"
+              : "3.60",
+      );
       setPriceUnit(defaultVolumeUnit);
       setEconomyRaw(
         defaultEconomyUnit === "mpg_us"
@@ -81,7 +105,17 @@ export function GasBudgetTab({
       );
       setEconomyUnit(defaultEconomyUnit);
     }
-  }, [defaultVolumeUnit, defaultEconomyUnit, userEdited]);
+  }, [defaultVolumeUnit, defaultEconomyUnit, currency, userEdited]);
+
+  React.useEffect(() => {
+    if (currencyChangeSeq > handledCurrencySeq.current) {
+      handledCurrencySeq.current = currencyChangeSeq;
+      const cfg = CURRENCY_CONFIG[currency];
+      setPriceRaw(cfg.examplePrice);
+      setPriceUnit(cfg.priceUnit);
+      setUserEdited(true);
+    }
+  }, [currency, currencyChangeSeq]);
 
   const debounced = useDebouncedValue(
     { budgetRaw, priceRaw, priceUnit, economyRaw, economyUnit },
@@ -159,6 +193,31 @@ export function GasBudgetTab({
     onToast("Shareable link copied");
   };
 
+  const handlePriceUnitChange = (nextUnit: VolumeUnit) => {
+    if (nextUnit === priceUnit) return;
+    const parsed = parsePositiveNumber(priceRaw, "Fuel price");
+    if (parsed.ok) {
+      const converted = priceToPerLitre(parsed.value, priceUnit) * toLitres(1, nextUnit);
+      setPriceRaw(converted.toFixed(2));
+    }
+    setPriceUnit(nextUnit);
+    setUserEdited(true);
+  };
+
+  const handleEconomyUnitChange = (nextUnit: EconomyUnit) => {
+    if (nextUnit === economyUnit) return;
+    const parsed = parsePositiveNumber(economyRaw, "Fuel economy");
+    if (parsed.ok) {
+      const converted = convertEconomy(parsed.value, economyUnit, nextUnit);
+      setEconomyRaw(Number(converted.toFixed(2)).toString());
+    }
+    setEconomyUnit(nextUnit);
+    setUserEdited(true);
+  };
+
+  const priceHint = `Example price (${formatCurrency(Number(curCfg.examplePrice), currency, locale)}/${
+    VOLUME_UNIT_LABELS[curCfg.priceUnit]
+  }). Enter what you pay.`;
   const handleCopySummary = async () => {
     if (!result || !parsedBudget.ok) return;
     const primaryDist = preferMiles
@@ -231,17 +290,14 @@ export function GasBudgetTab({
             setPriceRaw(e.target.value);
             setUserEdited(true);
           }}
-          hint="Example price. Enter what you pay."
+          hint={priceHint}
           labelRight={
             <SegmentedControl
               variant="cost"
               ariaLabel="Fuel price unit"
               options={VOLUME_OPTIONS}
               value={priceUnit}
-              onChange={(u) => {
-                setPriceUnit(u);
-                setUserEdited(true);
-              }}
+              onChange={handlePriceUnitChange}
             />
           }
           error={!parsedPrice.ok ? parsedPrice.error : undefined}
@@ -263,10 +319,7 @@ export function GasBudgetTab({
               ariaLabel="Fuel economy unit"
               options={ECONOMY_OPTIONS}
               value={economyUnit}
-              onChange={(u) => {
-                setEconomyUnit(u);
-                setUserEdited(true);
-              }}
+              onChange={handleEconomyUnitChange}
             />
           }
           error={!parsedEconomy.ok ? parsedEconomy.error : undefined}
@@ -348,7 +401,8 @@ export function GasBudgetTab({
             </>
           ) : (
             <div className="flex flex-1 flex-col items-center justify-center text-center">
-              <p className="text-[16px] font-semibold text-[var(--calc-ink)]">
+              <div className="tabular-nums text-[36px] font-bold text-[var(--calc-muted)]">—</div>
+              <p className="mt-1 text-[16px] font-semibold text-[var(--calc-ink)]">
                 Enter your numbers to see the cost
               </p>
               <p className="mt-1 text-[14px] text-[var(--calc-muted)]">

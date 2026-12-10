@@ -42,12 +42,33 @@ export function normalizeNumericString(raw: string | number): string {
     return Number.isFinite(raw) ? String(raw) : "";
   }
   const trimmed = raw.trim().replace(/\s+/g, "");
-  // Accept comma decimals (e.g. "41,6" or "1.234,56" -> handle simple comma decimal)
+  // Strip English thousands separators such as "1,000", "5,000", or "1,234.56"
+  if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(trimmed)) {
+    return trimmed.replace(/,/g, "");
+  }
+  // Accept comma decimals (e.g. "41,6" or "7,4")
   if (trimmed.includes(",") && !trimmed.includes(".")) {
     return trimmed.replace(",", ".");
   }
-  // If both comma and dot exist, treat commas as thousand separators
   return trimmed.replace(/,/g, "");
+}
+
+export function parseNonNegativeNumber(raw: string | number, label = "Value"): ParseResult {
+  const normalized = normalizeNumericString(raw);
+  if (!normalized) {
+    return { ok: false, error: `${label} is required.` };
+  }
+  const num = Number(normalized);
+  if (!Number.isFinite(num)) {
+    return { ok: false, error: `Enter a valid number for ${label.toLowerCase()}.` };
+  }
+  if (num < 0) {
+    return { ok: false, error: `${label} cannot be negative.` };
+  }
+  if (num > MAX_SAFE_INPUT) {
+    return { ok: false, error: `${label} is too large.` };
+  }
+  return { ok: true, value: num };
 }
 
 export function parsePositiveNumber(raw: string | number, label = "Value"): ParseResult {
@@ -106,21 +127,25 @@ export function formatNumber(
   }
 }
 
+const ZERO_DECIMAL_CURRENCIES = new Set<CurrencyCode>(["PKR", "INR", "PHP"]);
+
 export function formatCurrency(
   value: number,
   currency: CurrencyCode,
   locale = "en-US",
-  decimals = 2,
+  decimals?: number,
 ): string {
   if (!Number.isFinite(value)) return "—";
+  const resolvedDecimals =
+    decimals !== undefined ? decimals : ZERO_DECIMAL_CURRENCIES.has(currency) ? 0 : 2;
   try {
     return new Intl.NumberFormat(locale, {
       style: "currency",
       currency,
-      minimumFractionDigits: decimals,
-      maximumFractionDigits: decimals,
+      minimumFractionDigits: resolvedDecimals,
+      maximumFractionDigits: resolvedDecimals,
     }).format(value);
   } catch {
-    return `${currency} ${value.toFixed(decimals)}`;
+    return `${currency} ${value.toFixed(resolvedDecimals)}`;
   }
 }
