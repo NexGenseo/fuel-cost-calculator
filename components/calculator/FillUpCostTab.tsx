@@ -16,7 +16,7 @@ import {
   parseOptionalPositiveNumber,
   parsePositiveNumber,
 } from "@/lib/calc";
-import { Button, Card, Input, SegmentedControl, Stat } from "@/components/ui";
+import { Button, Input, SegmentedControl } from "@/components/ui";
 import { CostHashState, encodeCostHash } from "./costTypes";
 import type { LiveSummary } from "./DriveCostTab";
 import { ResultActions } from "./ResultActions";
@@ -203,9 +203,10 @@ export function FillUpCostTab({
   const preferMiles = defaultDistanceUnit === "mi";
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
-      <div className="min-w-0 space-y-3">
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-8">
+      <div className="min-w-0 max-w-[720px] space-y-3.5">
         <Input
+          variant="cost"
           id="fu-tank"
           label="Tank size"
           inputMode="decimal"
@@ -216,8 +217,8 @@ export function FillUpCostTab({
           }}
           labelRight={
             <SegmentedControl
+              variant="cost"
               ariaLabel="Tank volume unit"
-              size="sm"
               options={VOLUME_OPTIONS}
               value={tankUnit}
               onChange={(u) => {
@@ -231,10 +232,11 @@ export function FillUpCostTab({
         />
 
         <div className="flex flex-col gap-1.5">
-          <span className="text-[14px] font-medium leading-snug text-[var(--ink)] sm:text-[15px]">
+          <span className="text-[14px] font-semibold leading-snug text-[var(--calc-ink)]">
             Fuel left now
           </span>
           <SegmentedControl
+            variant="cost"
             ariaLabel="Fuel left in tank"
             options={TANK_LEVEL_OPTIONS}
             value={fuelLeft}
@@ -243,6 +245,7 @@ export function FillUpCostTab({
         </div>
 
         <Input
+          variant="cost"
           id="fu-price"
           label="Fuel price"
           inputMode="decimal"
@@ -254,8 +257,8 @@ export function FillUpCostTab({
           hint="Example price. Enter what you pay."
           labelRight={
             <SegmentedControl
+              variant="cost"
               ariaLabel="Fuel price unit"
-              size="sm"
               options={VOLUME_OPTIONS}
               value={priceUnit}
               onChange={(u) => {
@@ -268,6 +271,7 @@ export function FillUpCostTab({
         />
 
         <Input
+          variant="cost"
           id="fu-economy"
           label="Fuel economy (optional)"
           inputMode="decimal"
@@ -278,8 +282,8 @@ export function FillUpCostTab({
           }}
           labelRight={
             <SegmentedControl
+              variant="cost"
               ariaLabel="Fuel economy unit"
-              size="sm"
               options={ECONOMY_OPTIONS}
               value={economyUnit}
               onChange={(u) => {
@@ -300,56 +304,65 @@ export function FillUpCostTab({
         </div>
       </div>
 
-      <div ref={resultRef} id="calc-result-panel" className="scroll-mt-24">
+      <div
+        ref={resultRef}
+        id="calc-result-panel"
+        className="scroll-mt-24 border-t border-[var(--calc-divider)] pt-5 lg:border-t-0 lg:pt-0"
+      >
         <span className="sr-only" aria-live="polite">
           {liveAnnouncement}
         </span>
 
-        <Card className="flex min-h-[320px] flex-col justify-between gap-4 border-[var(--display-line)] bg-[var(--display-bg)] text-[var(--display-ink)]">
+        <div className="flex min-h-[320px] flex-col justify-between gap-4 rounded-[var(--calc-result-radius)] bg-[var(--calc-result-bg)] p-[16px] text-[var(--calc-ink)]">
           {result ? (
             <>
-              <div className="space-y-1.5">
-                <span className="text-xs font-medium uppercase tracking-wider text-[var(--display-muted)]">
+              <div className="space-y-1">
+                <span className="text-[13px] font-semibold text-[var(--calc-muted)]">
                   Cost to fill up
                 </span>
-                <div className="tabular-nums text-4xl font-extrabold tracking-tight text-[var(--accent)] sm:text-5xl">
+                <div className="tabular-nums text-[36px] font-bold leading-[1.15] tracking-tight text-[var(--calc-brand-violet)]">
                   {formatCurrency(result.costToFill, currency, locale)}
                 </div>
-                <p className="font-mono text-xs text-[var(--display-muted)]">
+                <p className="text-[14px] text-[var(--calc-muted)]">
                   From {TANK_LEVEL_LABELS[debounced.fuelLeft]} to Full
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <Stat
-                  value={`${formatNumber(result.fuelNeededInPriceUnit, { decimals: 2, locale })} ${
-                    VOLUME_UNIT_LABELS[debounced.priceUnit]
-                  }`}
-                  label="Fuel needed"
-                  highlight
-                />
-                <Stat
-                  value={
-                    result.rangeAfterFillMiles !== null && result.rangeAfterFillKm !== null
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="rounded-[8px] border border-[var(--calc-divider)] bg-[var(--calc-card-bg)] p-3">
+                  <div className="text-[12px] font-medium text-[var(--calc-muted)]">
+                    Fuel needed
+                  </div>
+                  <div className="tabular-nums mt-0.5 text-[16px] font-bold text-[var(--calc-ink)]">
+                    {formatNumber(result.fuelNeededInPriceUnit, { decimals: 2, locale })}{" "}
+                    {VOLUME_UNIT_LABELS[debounced.priceUnit]}
+                  </div>
+                </div>
+                <div className="rounded-[8px] border border-[var(--calc-divider)] bg-[var(--calc-card-bg)] p-3">
+                  <div className="text-[12px] font-medium text-[var(--calc-muted)]">
+                    Range after fill
+                  </div>
+                  <div className="tabular-nums mt-0.5 text-[16px] font-bold text-[var(--calc-ink)]">
+                    {result.rangeAfterFillMiles !== null && result.rangeAfterFillKm !== null
                       ? `${formatNumber(
                           preferMiles ? result.rangeAfterFillMiles : result.rangeAfterFillKm,
                           { decimals: 0, locale },
                         )} ${preferMiles ? "mi" : "km"}`
-                      : "—"
-                  }
-                  label="Range after fill"
-                  hint={
-                    result.rangeAfterFillMiles !== null && result.rangeAfterFillKm !== null
+                      : "—"}
+                  </div>
+                  <div className="mt-0.5 text-[12px] text-[var(--calc-muted)]">
+                    {result.rangeAfterFillMiles !== null && result.rangeAfterFillKm !== null
                       ? `${formatNumber(
                           preferMiles ? result.rangeAfterFillKm : result.rangeAfterFillMiles,
                           { decimals: 0, locale },
                         )} ${preferMiles ? "km" : "mi"}`
-                      : "Add economy to estimate"
-                  }
-                />
+                      : "Add economy to estimate"}
+                  </div>
+                </div>
               </div>
 
               <ResultActions
+                variant="cost"
                 formulaText={formulaText}
                 onCopyLink={handleCopyLink}
                 onCopySummary={handleCopySummary}
@@ -358,15 +371,15 @@ export function FillUpCostTab({
             </>
           ) : (
             <div className="flex flex-1 flex-col items-center justify-center text-center">
-              <p className="text-base font-semibold text-[var(--display-ink)]">
-                Enter valid positive numbers to estimate fill-up cost
+              <p className="text-[16px] font-semibold text-[var(--calc-ink)]">
+                Enter your numbers to see the cost
               </p>
-              <p className="mt-1 text-sm text-[var(--display-muted)]">
+              <p className="mt-1 text-[14px] text-[var(--calc-muted)]">
                 Fix the highlighted field to update your fill-up breakdown.
               </p>
             </div>
           )}
-        </Card>
+        </div>
       </div>
     </div>
   );

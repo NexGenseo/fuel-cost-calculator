@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { ArrowDown } from "lucide-react";
+import { ArrowDown, Lock } from "lucide-react";
 import type { CurrencyCode } from "@/lib/calc";
 import { SSR_DEFAULT_LOCALE, detectLocaleDefaults } from "@/lib/locale";
-import { Select, Tabs, Toast } from "@/components/ui";
+import { Select, Toast } from "@/components/ui";
 import { DriveCostTab, type LiveSummary } from "./DriveCostTab";
 import { GasBudgetTab } from "./GasBudgetTab";
 import { FillUpCostTab } from "./FillUpCostTab";
@@ -95,6 +95,20 @@ export function FuelCostCalculatorShell() {
     }
   };
 
+  const handleTabKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const idx = TAB_ITEMS.findIndex((i) => i.id === activeTab);
+    if (idx === -1) return;
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      const next = TAB_ITEMS[(idx + 1) % TAB_ITEMS.length];
+      if (next) handleTabChange(next.id);
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      const prev = TAB_ITEMS[(idx - 1 + TAB_ITEMS.length) % TAB_ITEMS.length];
+      if (prev) handleTabChange(prev.id);
+    }
+  };
+
   const showStickyBar = Boolean(liveSummary) && isCalcInView && !isResultInView;
 
   return (
@@ -102,101 +116,129 @@ export function FuelCostCalculatorShell() {
       ref={calcSectionRef}
       id="calculator"
       aria-label="Fuel cost calculator"
-      className="container-app scroll-mt-20 pb-8"
+      className="mt-8 mb-8 scroll-mt-20 border-y border-[var(--calc-band-border)] bg-[var(--calc-band-bg)] px-[12px] py-[24px] sm:px-6 lg:py-[40px]"
     >
-      {/* Elevated tool card: white surface, 1.5px border, soft shadow, 16px radius, 16-20px padding */}
-      <div className="space-y-4 rounded-[16px] border-[1.5px] border-[var(--line)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <Tabs
-            ariaLabel="Fuel cost modes"
-            items={TAB_ITEMS}
-            activeId={activeTab}
-            onChange={handleTabChange}
-            className="flex-1"
-          />
+      <div className="mx-auto max-w-[var(--container)]">
+        {/* Distinct white calculator card */}
+        <div className="space-y-4 rounded-[var(--calc-card-radius)] border-[1.5px] border-[var(--calc-card-border)] bg-[var(--calc-card-bg)] p-[16px] text-[var(--calc-ink)] shadow-[var(--calc-card-shadow)] min-[430px]:p-[20px] lg:p-[32px]">
+          {/* Header row: segmented mode tabs + currency selector */}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div
+              role="tablist"
+              aria-label="Fuel cost modes"
+              onKeyDown={handleTabKeyDown}
+              className="inline-flex min-h-[44px] w-full items-center gap-1 overflow-x-auto rounded-[12px] border border-[var(--calc-input-border)] bg-[var(--calc-result-bg)] p-1 touch-pan-x sm:w-auto"
+            >
+              {TAB_ITEMS.map((item) => {
+                const selected = item.id === activeTab;
+                return (
+                  <button
+                    key={item.id}
+                    role="tab"
+                    type="button"
+                    aria-selected={selected}
+                    id={`tab-${item.id}`}
+                    aria-controls={`panel-${item.id}`}
+                    tabIndex={selected ? 0 : -1}
+                    onClick={() => handleTabChange(item.id)}
+                    className={`min-h-[36px] flex-1 cursor-pointer whitespace-nowrap rounded-[9px] px-3 py-1.5 text-[14px] font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--calc-brand-violet)] sm:flex-initial sm:px-4 ${
+                      selected
+                        ? "bg-[var(--calc-brand-violet)] text-white"
+                        : "text-[var(--calc-muted)] hover:text-[var(--calc-ink)]"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
 
-          <div className="flex items-center gap-2 self-end sm:self-auto">
-            <Select
-              id="cost-calc-currency"
-              label="Currency"
-              hideLabel
-              value={currency}
-              onChange={(e) => {
-                setCurrency(e.target.value as CurrencyCode);
-                setUserChangedCurrency(true);
-              }}
-              options={CURRENCY_OPTIONS}
-              className="min-w-[120px]"
-            />
+            <div className="flex items-center justify-end sm:shrink-0">
+              <Select
+                id="cost-calc-currency"
+                label="Currency"
+                hideLabel
+                value={currency}
+                onChange={(e) => {
+                  setCurrency(e.target.value as CurrencyCode);
+                  setUserChangedCurrency(true);
+                }}
+                options={CURRENCY_OPTIONS}
+                className="min-w-[120px]"
+              />
+            </div>
           </div>
-        </div>
 
-        <p className="text-sm text-[var(--ink-2)]">
-          Pick a mode, then enter your numbers. Results update as you type.
-        </p>
+          <p className="text-[14px] leading-snug text-[var(--calc-muted)]">
+            Pick a mode, then enter your numbers. Results update as you type.
+          </p>
 
-        <div
-          key={activeTab}
-          id={`panel-${activeTab}`}
-          role="tabpanel"
-          aria-labelledby={`tab-${activeTab}`}
-          className="animate-fade-up"
-        >
-          {activeTab === "drive" ? (
-            <DriveCostTab
-              currency={currency}
-              locale={localeDefaults.locale}
-              defaultDistanceUnit={localeDefaults.distanceUnit}
-              defaultVolumeUnit={localeDefaults.volumeUnit}
-              defaultEconomyUnit={localeDefaults.economyUnit}
-              initialHash={initialHash?.tab === "drive" ? initialHash : null}
-              onToast={setToastMsg}
-              onLiveSummary={setLiveSummary}
-              resultRef={resultRef}
-            />
-          ) : null}
-          {activeTab === "budget" ? (
-            <GasBudgetTab
-              currency={currency}
-              locale={localeDefaults.locale}
-              defaultDistanceUnit={localeDefaults.distanceUnit}
-              defaultVolumeUnit={localeDefaults.volumeUnit}
-              defaultEconomyUnit={localeDefaults.economyUnit}
-              initialHash={initialHash?.tab === "budget" ? initialHash : null}
-              onToast={setToastMsg}
-              onLiveSummary={setLiveSummary}
-              resultRef={resultRef}
-            />
-          ) : null}
-          {activeTab === "fillup" ? (
-            <FillUpCostTab
-              currency={currency}
-              locale={localeDefaults.locale}
-              defaultDistanceUnit={localeDefaults.distanceUnit}
-              defaultVolumeUnit={localeDefaults.volumeUnit}
-              defaultEconomyUnit={localeDefaults.economyUnit}
-              initialHash={initialHash?.tab === "fillup" ? initialHash : null}
-              onToast={setToastMsg}
-              onLiveSummary={setLiveSummary}
-              resultRef={resultRef}
-            />
-          ) : null}
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--line)] pt-3 text-xs text-[var(--muted)]">
-          <span>Runs in your browser. Nothing is sent or stored.</span>
-          <a
-            href="#guide"
-            className="font-semibold text-[var(--accent)] underline underline-offset-2 hover:text-[var(--accent-hover)]"
+          <div
+            key={activeTab}
+            id={`panel-${activeTab}`}
+            role="tabpanel"
+            aria-labelledby={`tab-${activeTab}`}
+            className="calc-tab-panel min-h-[480px]"
           >
-            See fuel cost formulas &amp; example tables
-          </a>
+            {activeTab === "drive" ? (
+              <DriveCostTab
+                currency={currency}
+                locale={localeDefaults.locale}
+                defaultDistanceUnit={localeDefaults.distanceUnit}
+                defaultVolumeUnit={localeDefaults.volumeUnit}
+                defaultEconomyUnit={localeDefaults.economyUnit}
+                initialHash={initialHash?.tab === "drive" ? initialHash : null}
+                onToast={setToastMsg}
+                onLiveSummary={setLiveSummary}
+                resultRef={resultRef}
+              />
+            ) : null}
+            {activeTab === "budget" ? (
+              <GasBudgetTab
+                currency={currency}
+                locale={localeDefaults.locale}
+                defaultDistanceUnit={localeDefaults.distanceUnit}
+                defaultVolumeUnit={localeDefaults.volumeUnit}
+                defaultEconomyUnit={localeDefaults.economyUnit}
+                initialHash={initialHash?.tab === "budget" ? initialHash : null}
+                onToast={setToastMsg}
+                onLiveSummary={setLiveSummary}
+                resultRef={resultRef}
+              />
+            ) : null}
+            {activeTab === "fillup" ? (
+              <FillUpCostTab
+                currency={currency}
+                locale={localeDefaults.locale}
+                defaultDistanceUnit={localeDefaults.distanceUnit}
+                defaultVolumeUnit={localeDefaults.volumeUnit}
+                defaultEconomyUnit={localeDefaults.economyUnit}
+                initialHash={initialHash?.tab === "fillup" ? initialHash : null}
+                onToast={setToastMsg}
+                onLiveSummary={setLiveSummary}
+                resultRef={resultRef}
+              />
+            ) : null}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--calc-divider)] pt-3 text-[13px] text-[var(--calc-muted)]">
+            <span className="inline-flex items-center gap-1.5">
+              <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Runs in your browser. Nothing is sent or stored. Prices shown are examples.</span>
+            </span>
+            <a
+              href="#guide"
+              className="font-semibold text-[var(--calc-brand-violet)] underline underline-offset-2 hover:text-[var(--calc-brand-violet-hover)]"
+            >
+              See fuel cost formulas &amp; example tables
+            </a>
+          </div>
         </div>
       </div>
 
-      {/* Mobile-only Sticky Live Result Bar (hidden when full result card is on screen) */}
+      {/* Mobile-only Sticky Live Result Bar (<768px, hidden when full result is on screen) */}
       {showStickyBar && liveSummary ? (
-        <div className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-[var(--display-line)] bg-[var(--display-bg)] px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-[var(--display-ink)] shadow-[var(--shadow-pop)] lg:hidden">
+        <div className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-[var(--calc-band-border)] bg-[var(--calc-card-bg)] px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-[var(--calc-ink)] shadow-[0_-4px_20px_rgba(20,24,31,0.12)] md:hidden">
           <button
             type="button"
             onClick={() =>
@@ -205,19 +247,19 @@ export function FuelCostCalculatorShell() {
             className="flex w-full cursor-pointer items-center justify-between gap-3 text-start"
           >
             <div className="min-w-0">
-              <div className="text-[11px] font-medium uppercase tracking-wider text-[var(--display-muted)]">
+              <div className="text-[12px] font-medium text-[var(--calc-muted)]">
                 {liveSummary.label}
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="tabular-nums text-lg font-extrabold text-[var(--accent)]">
+                <span className="tabular-nums text-[20px] font-bold text-[var(--calc-brand-violet)]">
                   {liveSummary.primary}
                 </span>
-                <span className="font-mono text-xs text-[var(--display-muted)]">
+                <span className="tabular-nums text-[13px] font-medium text-[var(--calc-muted)]">
                   {liveSummary.secondary}
                 </span>
               </div>
             </div>
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-[var(--r-pill)] bg-[var(--accent)] px-3 py-1.5 text-xs font-bold text-[var(--accent-ink)]">
+            <span className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-[9px] bg-[var(--calc-brand-violet)] px-3 py-1.5 text-[13px] font-semibold text-white">
               Full result
               <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
             </span>

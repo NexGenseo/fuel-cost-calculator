@@ -13,6 +13,7 @@ export interface SegmentedControlProps<T extends string> {
   onChange: (value: T) => void;
   ariaLabel: string;
   size?: "sm" | "md";
+  variant?: "default" | "cost";
   className?: string;
 }
 
@@ -22,6 +23,7 @@ export function SegmentedControl<T extends string>({
   onChange,
   ariaLabel,
   size = "md",
+  variant = "default",
   className = "",
 }: SegmentedControlProps<T>) {
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -38,6 +40,37 @@ export function SegmentedControl<T extends string>({
       if (prev) onChange(prev.value);
     }
   };
+
+  if (variant === "cost") {
+    return (
+      <div
+        role="radiogroup"
+        aria-label={ariaLabel}
+        onKeyDown={handleKeyDown}
+        className={`inline-flex min-h-[44px] max-w-full items-center gap-1 overflow-x-auto rounded-[10px] border border-[var(--calc-input-border)] bg-[var(--calc-result-bg)] p-1 touch-pan-x ${className}`}
+      >
+        {options.map((opt) => {
+          const selected = opt.value === value;
+          return (
+            <button
+              key={opt.value}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              onClick={() => onChange(opt.value)}
+              className={`min-h-[36px] shrink-0 cursor-pointer whitespace-nowrap rounded-[8px] px-2.5 py-1 text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--calc-brand-violet)] ${
+                selected
+                  ? "bg-[var(--calc-brand-violet)] text-white"
+                  : "text-[var(--calc-muted)] hover:text-[var(--calc-ink)]"
+              }`}
+            >
+              {opt.label}
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
 
   const pad =
     size === "sm" ? "px-2.5 py-1 text-xs min-h-[32px]" : "px-3 py-1.5 text-xs min-h-[36px]";

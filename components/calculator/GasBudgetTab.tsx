@@ -13,7 +13,7 @@ import {
   formatNumber,
   parsePositiveNumber,
 } from "@/lib/calc";
-import { Button, Card, Chip, Input, SegmentedControl, Stat } from "@/components/ui";
+import { Button, Chip, Input, SegmentedControl } from "@/components/ui";
 import { CostHashState, encodeCostHash } from "./costTypes";
 import type { LiveSummary } from "./DriveCostTab";
 import { ResultActions } from "./ResultActions";
@@ -187,10 +187,11 @@ export function GasBudgetTab({
       : "";
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
-      <div className="min-w-0 space-y-3">
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-8">
+      <div className="min-w-0 max-w-[720px] space-y-3.5">
         <div className="space-y-2">
           <Input
+            variant="cost"
             id="gb-budget"
             label="Your gas budget"
             inputMode="decimal"
@@ -202,7 +203,7 @@ export function GasBudgetTab({
             unitSuffix={currency}
             error={!parsedBudget.ok ? parsedBudget.error : undefined}
           />
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 touch-pan-x">
             {BUDGET_PRESETS.map((amt) => (
               <Chip
                 key={amt}
@@ -212,6 +213,7 @@ export function GasBudgetTab({
                   setBudgetRaw(String(amt));
                   setUserEdited(true);
                 }}
+                className="shrink-0"
               >
                 {formatCurrency(amt, currency, locale, 0)}
               </Chip>
@@ -220,6 +222,7 @@ export function GasBudgetTab({
         </div>
 
         <Input
+          variant="cost"
           id="gb-price"
           label="Fuel price"
           inputMode="decimal"
@@ -231,8 +234,8 @@ export function GasBudgetTab({
           hint="Example price. Enter what you pay."
           labelRight={
             <SegmentedControl
+              variant="cost"
               ariaLabel="Fuel price unit"
-              size="sm"
               options={VOLUME_OPTIONS}
               value={priceUnit}
               onChange={(u) => {
@@ -245,6 +248,7 @@ export function GasBudgetTab({
         />
 
         <Input
+          variant="cost"
           id="gb-economy"
           label="Fuel economy"
           inputMode="decimal"
@@ -255,8 +259,8 @@ export function GasBudgetTab({
           }}
           labelRight={
             <SegmentedControl
+              variant="cost"
               ariaLabel="Fuel economy unit"
-              size="sm"
               options={ECONOMY_OPTIONS}
               value={economyUnit}
               onChange={(u) => {
@@ -276,54 +280,66 @@ export function GasBudgetTab({
         </div>
       </div>
 
-      <div ref={resultRef} id="calc-result-panel" className="scroll-mt-24">
+      <div
+        ref={resultRef}
+        id="calc-result-panel"
+        className="scroll-mt-24 border-t border-[var(--calc-divider)] pt-5 lg:border-t-0 lg:pt-0"
+      >
         <span className="sr-only" aria-live="polite">
           {liveAnnouncement}
         </span>
 
-        <Card className="flex min-h-[320px] flex-col justify-between gap-4 border-[var(--display-line)] bg-[var(--display-bg)] text-[var(--display-ink)]">
+        <div className="flex min-h-[320px] flex-col justify-between gap-4 rounded-[var(--calc-result-radius)] bg-[var(--calc-result-bg)] p-[16px] text-[var(--calc-ink)]">
           {result && parsedBudget.ok ? (
             <>
-              <div className="space-y-1.5">
-                <span className="text-xs font-medium uppercase tracking-wider text-[var(--display-muted)]">
+              <div className="space-y-1">
+                <span className="text-[13px] font-semibold text-[var(--calc-muted)]">
                   Distance your budget covers
                 </span>
-                <div className="flex flex-wrap items-baseline gap-2.5">
-                  <span className="tabular-nums text-4xl font-extrabold tracking-tight text-[var(--accent)] sm:text-5xl">
+                <div className="flex flex-wrap items-baseline gap-2">
+                  <span className="tabular-nums text-[36px] font-bold leading-[1.15] tracking-tight text-[var(--calc-brand-violet)]">
                     {formatNumber(preferMiles ? result.distanceMiles : result.distanceKm, {
                       decimals: 1,
                       locale,
                     })}
                   </span>
-                  <span className="font-mono text-lg font-semibold text-[var(--display-ink)]">
+                  <span className="text-[18px] font-bold text-[var(--calc-ink)]">
                     {preferMiles ? "miles" : "km"}
                   </span>
                 </div>
-                <p className="font-mono text-xs text-[var(--display-muted)]">
+                <p className="text-[14px] text-[var(--calc-muted)]">
                   On {formatCurrency(parsedBudget.value, currency, locale)} at{" "}
                   {formatCurrency(parsedPrice.ok ? parsedPrice.value : 0, currency, locale)} /{" "}
                   {VOLUME_UNIT_LABELS[debounced.priceUnit]}
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <Stat
-                  value={`${formatNumber(result.fuelBoughtInPriceUnit, { decimals: 2, locale })} ${
-                    VOLUME_UNIT_LABELS[debounced.priceUnit]
-                  }`}
-                  label="Fuel bought"
-                  highlight
-                />
-                <Stat
-                  value={`${formatNumber(preferMiles ? result.distanceKm : result.distanceMiles, {
-                    decimals: 1,
-                    locale,
-                  })} ${preferMiles ? "km" : "mi"}`}
-                  label={preferMiles ? "In kilometres" : "In miles"}
-                />
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="rounded-[8px] border border-[var(--calc-divider)] bg-[var(--calc-card-bg)] p-3">
+                  <div className="text-[12px] font-medium text-[var(--calc-muted)]">
+                    Fuel bought
+                  </div>
+                  <div className="tabular-nums mt-0.5 text-[16px] font-bold text-[var(--calc-ink)]">
+                    {formatNumber(result.fuelBoughtInPriceUnit, { decimals: 2, locale })}{" "}
+                    {VOLUME_UNIT_LABELS[debounced.priceUnit]}
+                  </div>
+                </div>
+                <div className="rounded-[8px] border border-[var(--calc-divider)] bg-[var(--calc-card-bg)] p-3">
+                  <div className="text-[12px] font-medium text-[var(--calc-muted)]">
+                    {preferMiles ? "In kilometres" : "In miles"}
+                  </div>
+                  <div className="tabular-nums mt-0.5 text-[16px] font-bold text-[var(--calc-ink)]">
+                    {formatNumber(preferMiles ? result.distanceKm : result.distanceMiles, {
+                      decimals: 1,
+                      locale,
+                    })}{" "}
+                    {preferMiles ? "km" : "mi"}
+                  </div>
+                </div>
               </div>
 
               <ResultActions
+                variant="cost"
                 formulaText={formulaText}
                 onCopyLink={handleCopyLink}
                 onCopySummary={handleCopySummary}
@@ -332,15 +348,15 @@ export function GasBudgetTab({
             </>
           ) : (
             <div className="flex flex-1 flex-col items-center justify-center text-center">
-              <p className="text-base font-semibold text-[var(--display-ink)]">
-                Enter valid positive numbers to check budget range
+              <p className="text-[16px] font-semibold text-[var(--calc-ink)]">
+                Enter your numbers to see the cost
               </p>
-              <p className="mt-1 text-sm text-[var(--display-muted)]">
+              <p className="mt-1 text-[14px] text-[var(--calc-muted)]">
                 Fix the highlighted field to see how far your money goes.
               </p>
             </div>
           )}
-        </Card>
+        </div>
       </div>
     </div>
   );
