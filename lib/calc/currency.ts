@@ -8,6 +8,9 @@ export interface CurrencyConfig {
   economyUnit: EconomyUnit;
   totalDecimals: number;
   perDistDecimals: number;
+  /** ISO date when the example price was verified, or null if unverified placeholder. */
+  priceUpdated: string | null;
+  priceSource?: string;
 }
 
 export const CURRENCY_CONFIG: Record<CurrencyCode, CurrencyConfig> = {
@@ -18,6 +21,7 @@ export const CURRENCY_CONFIG: Record<CurrencyCode, CurrencyConfig> = {
     economyUnit: "mpg_us",
     totalDecimals: 2,
     perDistDecimals: 4,
+    priceUpdated: null,
   },
   INR: {
     examplePrice: "105",
@@ -26,14 +30,17 @@ export const CURRENCY_CONFIG: Record<CurrencyCode, CurrencyConfig> = {
     economyUnit: "km_per_l",
     totalDecimals: 0,
     perDistDecimals: 2,
+    priceUpdated: null,
   },
   PKR: {
-    examplePrice: "275",
+    examplePrice: "315",
     priceUnit: "L",
     distanceUnit: "km",
     economyUnit: "km_per_l",
     totalDecimals: 0,
     perDistDecimals: 2,
+    priceUpdated: "2026-12-09",
+    priceSource: "OGRA",
   },
   GBP: {
     examplePrice: "1.45",
@@ -42,6 +49,7 @@ export const CURRENCY_CONFIG: Record<CurrencyCode, CurrencyConfig> = {
     economyUnit: "mpg_uk",
     totalDecimals: 2,
     perDistDecimals: 4,
+    priceUpdated: null,
   },
   EUR: {
     examplePrice: "1.75",
@@ -50,6 +58,7 @@ export const CURRENCY_CONFIG: Record<CurrencyCode, CurrencyConfig> = {
     economyUnit: "l_per_100km",
     totalDecimals: 2,
     perDistDecimals: 3,
+    priceUpdated: null,
   },
   CAD: {
     examplePrice: "1.65",
@@ -58,6 +67,7 @@ export const CURRENCY_CONFIG: Record<CurrencyCode, CurrencyConfig> = {
     economyUnit: "l_per_100km",
     totalDecimals: 2,
     perDistDecimals: 3,
+    priceUpdated: null,
   },
   AUD: {
     examplePrice: "1.95",
@@ -66,6 +76,7 @@ export const CURRENCY_CONFIG: Record<CurrencyCode, CurrencyConfig> = {
     economyUnit: "l_per_100km",
     totalDecimals: 2,
     perDistDecimals: 3,
+    priceUpdated: null,
   },
   ZAR: {
     examplePrice: "23",
@@ -74,6 +85,7 @@ export const CURRENCY_CONFIG: Record<CurrencyCode, CurrencyConfig> = {
     economyUnit: "l_per_100km",
     totalDecimals: 2,
     perDistDecimals: 2,
+    priceUpdated: null,
   },
   PHP: {
     examplePrice: "62",
@@ -82,6 +94,7 @@ export const CURRENCY_CONFIG: Record<CurrencyCode, CurrencyConfig> = {
     economyUnit: "km_per_l",
     totalDecimals: 0,
     perDistDecimals: 2,
+    priceUpdated: null,
   },
   MYR: {
     examplePrice: "2.05",
@@ -90,6 +103,7 @@ export const CURRENCY_CONFIG: Record<CurrencyCode, CurrencyConfig> = {
     economyUnit: "l_per_100km",
     totalDecimals: 2,
     perDistDecimals: 3,
+    priceUpdated: null,
   },
   AED: {
     examplePrice: "2.85",
@@ -98,6 +112,7 @@ export const CURRENCY_CONFIG: Record<CurrencyCode, CurrencyConfig> = {
     economyUnit: "l_per_100km",
     totalDecimals: 2,
     perDistDecimals: 3,
+    priceUpdated: null,
   },
   SAR: {
     examplePrice: "2.33",
@@ -106,6 +121,7 @@ export const CURRENCY_CONFIG: Record<CurrencyCode, CurrencyConfig> = {
     economyUnit: "l_per_100km",
     totalDecimals: 2,
     perDistDecimals: 3,
+    priceUpdated: null,
   },
   NZD: {
     examplePrice: "2.65",
@@ -114,6 +130,7 @@ export const CURRENCY_CONFIG: Record<CurrencyCode, CurrencyConfig> = {
     economyUnit: "l_per_100km",
     totalDecimals: 2,
     perDistDecimals: 3,
+    priceUpdated: null,
   },
   SGD: {
     examplePrice: "2.85",
@@ -122,5 +139,6 @@ export const CURRENCY_CONFIG: Record<CurrencyCode, CurrencyConfig> = {
     economyUnit: "km_per_l",
     totalDecimals: 2,
     perDistDecimals: 3,
+    priceUpdated: null,
   },
 };

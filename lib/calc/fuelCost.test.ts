@@ -6,14 +6,19 @@ import {
   calculateGasBudget,
   convertEconomy,
   formatCurrency,
+  formatDistanceForUnit,
+  formatEconomyForUnit,
+  formatPriceForUnit,
   fromKm,
   fromLitres,
+  getEconomyPlausibilityWarning,
   getPresetEconomy,
   parseNonNegativeNumber,
   parsePositiveInteger,
   parsePositiveNumber,
   priceToPerLitre,
   toKm,
+  toLPer100km,
   toLitres,
 } from "./index";
 
@@ -487,5 +492,70 @@ describe("vehicle presets & input parsing edge cases", () => {
       priceUnit: "L",
     });
     expect(formatCurrency(pkrFill.costToFill, "PKR", "en-US")).toContain("8,269");
+  });
+
+  it("enforces PKR 315 example price, commaMode parsing, 5-toggle round-trips, and plausibility warnings", () => {
+    expect(CURRENCY_CONFIG.PKR.examplePrice).toBe("315");
+    expect(CURRENCY_CONFIG.PKR.priceUpdated).toBe("2026-12-09");
+    expect(CURRENCY_CONFIG.USD.priceUpdated).toBeNull();
+
+    // Comma decimal vs thousands separator
+    expect(parseNonNegativeNumber("1,659", "Price", "decimal")).toEqual({ ok: true, value: 1.659 });
+    expect(parseNonNegativeNumber("0,950", "Price", "decimal")).toEqual({ ok: true, value: 0.95 });
+    expect(parseNonNegativeNumber("3,95", "Price", "decimal")).toEqual({ ok: true, value: 3.95 });
+    expect(parsePositiveNumber("1,000", "Distance", "thousands")).toEqual({ ok: true, value: 1000 });
+
+    // EUR price typed as "1,659" per litre
+    const eurParsed = parseNonNegativeNumber("1,659", "Price", "decimal");
+    expect(eurParsed.ok).toBe(true);
+    if (eurParsed.ok) {
+      const eurRes = calculateDriveCost({
+        distance: 480,
+        distanceUnit: "km",
+        roundTrip: false,
+        economy: 7.4,
+        economyUnit: "l_per_100km",
+        price: eurParsed.value,
+        priceUnit: "L",
+      });
+      expect(eurRes.totalCost).toBeCloseTo(58.93, 2);
+    }
+
+    // 5-toggle base-value round-trips
+    const basePriceUsd = priceToPerLitre(3.95, "gal_us");
+    expect(formatPriceForUnit(basePriceUsd, "L")).toBe("1.043");
+    for (let i = 0; i < 5; i++) {
+      expect(formatPriceForUnit(basePriceUsd, "L")).toBe("1.043");
+      expect(formatPriceForUnit(basePriceUsd, "gal_us")).toBe("3.95");
+    }
+
+    const basePricePkr = priceToPerLitre(320, "L");
+    for (let i = 0; i < 5; i++) {
+      formatPriceForUnit(basePricePkr, "gal_us");
+      expect(formatPriceForUnit(basePricePkr, "L")).toBe("320");
+    }
+
+    const baseEcon = toLPer100km(14, "km_per_l");
+    for (let i = 0; i < 5; i++) {
+      formatEconomyForUnit(baseEcon, "l_per_100km");
+      expect(formatEconomyForUnit(baseEcon, "km_per_l")).toBe("14");
+    }
+
+    const baseDist = toKm(300, "mi");
+    for (let i = 0; i < 5; i++) {
+      expect(formatDistanceForUnit(baseDist, "km")).toBe("482.8");
+      expect(formatDistanceForUnit(baseDist, "mi")).toBe("300");
+    }
+
+    // Soft plausibility warnings
+    expect(getEconomyPlausibilityWarning(4, "mpg_us")).toBeDefined();
+    expect(getEconomyPlausibilityWarning(151, "mpg_us")).toBeDefined();
+    expect(getEconomyPlausibilityWarning(32, "mpg_us")).toBeUndefined();
+    expect(getEconomyPlausibilityWarning(1.5, "l_per_100km")).toBeDefined();
+    expect(getEconomyPlausibilityWarning(41, "l_per_100km")).toBeDefined();
+    expect(getEconomyPlausibilityWarning(7.4, "l_per_100km")).toBeUndefined();
+    expect(getEconomyPlausibilityWarning(1.5, "km_per_l")).toBeDefined();
+    expect(getEconomyPlausibilityWarning(51, "km_per_l")).toBeDefined();
+    expect(getEconomyPlausibilityWarning(14, "km_per_l")).toBeUndefined();
   });
 });

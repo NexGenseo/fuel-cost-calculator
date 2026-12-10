@@ -2,10 +2,17 @@
 
 import * as React from "react";
 import { ArrowDown, Lock } from "lucide-react";
-import type { CurrencyCode } from "@/lib/calc";
+import {
+  CURRENCY_CONFIG,
+  CurrencyCode,
+  VolumeUnit,
+  formatPriceForUnit,
+  parseNonNegativeNumber,
+  priceToPerLitre,
+} from "@/lib/calc";
 import { SSR_DEFAULT_LOCALE, detectLocaleDefaults } from "@/lib/locale";
 import { Select, Toast } from "@/components/ui";
-import { DriveCostTab, type LiveSummary } from "./DriveCostTab";
+import { DriveCostTab, type LiveSummary, type SharedPriceState } from "./DriveCostTab";
 import { GasBudgetTab } from "./GasBudgetTab";
 import { FillUpCostTab } from "./FillUpCostTab";
 import {
@@ -23,16 +30,26 @@ const TAB_ITEMS: ReadonlyArray<{ id: FuelCostTabId; label: string }> = [
 ];
 
 export function FuelCostCalculatorShell() {
+  const initialCfg = CURRENCY_CONFIG[SSR_DEFAULT_LOCALE.currency];
+
   const [activeTab, setActiveTab] = React.useState<FuelCostTabId>("drive");
   const [localeDefaults, setLocaleDefaults] = React.useState(SSR_DEFAULT_LOCALE);
   const [currency, setCurrency] = React.useState<CurrencyCode>(SSR_DEFAULT_LOCALE.currency);
-  const [currencyChangeSeq, setCurrencyChangeSeq] = React.useState(0);
   const [userChangedCurrency, setUserChangedCurrency] = React.useState(false);
   const [initialHash, setInitialHash] = React.useState<CostHashState | null>(null);
   const [toastMsg, setToastMsg] = React.useState<string | null>(null);
   const [liveSummary, setLiveSummary] = React.useState<LiveSummary | null>(null);
   const [isResultInView, setIsResultInView] = React.useState(true);
   const [isCalcInView, setIsCalcInView] = React.useState(true);
+
+  // Shared manual fuel price state across Drive cost, Gas budget, and Fill-up tabs
+  const [priceRaw, setPriceRaw] = React.useState(initialCfg.examplePrice);
+  const [priceUnit, setPriceUnit] = React.useState<VolumeUnit>(initialCfg.priceUnit);
+  const [basePricePerLitre, setBasePricePerLitre] = React.useState(() =>
+    priceToPerLitre(Number(initialCfg.examplePrice), initialCfg.priceUnit),
+  );
+  const [priceEdited, setPriceEdited] = React.useState(false);
+  const [priceResetNotice, setPriceResetNotice] = React.useState<string | null>(null);
 
   const calcSectionRef = React.useRef<HTMLElement>(null);
   const resultRef = React.useRef<HTMLDivElement>(null);
@@ -42,8 +59,14 @@ export function FuelCostCalculatorShell() {
     setLocaleDefaults(detected);
     if (!userChangedCurrency) {
       setCurrency(detected.currency);
+      if (!priceEdited) {
+        const cfg = CURRENCY_CONFIG[detected.currency];
+        setPriceRaw(cfg.examplePrice);
+        setPriceUnit(cfg.priceUnit);
+        setBasePricePerLitre(priceToPerLitre(Number(cfg.examplePrice), cfg.priceUnit));
+      }
     }
-  }, [userChangedCurrency]);
+  }, [userChangedCurrency, priceEdited]);
 
   React.useEffect(() => {
     const syncFromHash = () => {
@@ -53,6 +76,17 @@ export function FuelCostCalculatorShell() {
         if (parsed.cur) {
           setCurrency(parsed.cur);
           setUserChangedCurrency(true);
+        }
+        if (parsed.p) {
+          const unit = parsed.pu ?? CURRENCY_CONFIG[parsed.cur ?? SSR_DEFAULT_LOCALE.currency].priceUnit;
+          setPriceRaw(parsed.p);
+          setPriceUnit(unit);
+          const pNum = parseNonNegativeNumber(parsed.p, "Fuel price", "decimal");
+          if (pNum.ok) {
+            setBasePricePerLitre(priceToPerLitre(pNum.value, unit));
+          }
+          setPriceEdited(true);
+          setPriceResetNotice(null);
         }
         setInitialHash(parsed);
       }
@@ -88,6 +122,56 @@ export function FuelCostCalculatorShell() {
       resObs.disconnect();
     };
   }, [activeTab]);
+
+  const handleCurrencyChange = (nextCurrency: CurrencyCode) => {
+    setCurrency(nextCurrency);
+    setUserChangedCurrency(true);
+    const cfg = CURRENCY_CONFIG[nextCurrency];
+    setPriceRaw(cfg.examplePrice);
+    setPriceUnit(cfg.priceUnit);
+    setBasePricePerLitre(priceToPerLitre(Number(cfg.examplePrice), cfg.priceUnit));
+    setPriceEdited(false);
+    setPriceResetNotice(`Price reset to the example for ${nextCurrency}. Enter what you pay.`);
+  };
+
+  const handlePriceRawChange = (raw: string) => {
+    setPriceRaw(raw);
+    setPriceEdited(true);
+    setPriceResetNotice(null);
+    const parsed = parseNonNegativeNumber(raw, "Fuel price", "decimal");
+    if (parsed.ok) {
+      setBasePricePerLitre(priceToPerLitre(parsed.value, priceUnit));
+    }
+  };
+
+  const handlePriceUnitChange = (nextUnit: VolumeUnit) => {
+    if (nextUnit === priceUnit) return;
+    const parsed = parseNonNegativeNumber(priceRaw, "Fuel price", "decimal");
+    if (parsed.ok) {
+      setPriceRaw(formatPriceForUnit(basePricePerLitre, nextUnit));
+    }
+    setPriceUnit(nextUnit);
+  };
+
+  const handleResetPriceToExample = () => {
+    const cfg = CURRENCY_CONFIG[currency];
+    setPriceRaw(cfg.examplePrice);
+    setPriceUnit(cfg.priceUnit);
+    setBasePricePerLitre(priceToPerLitre(Number(cfg.examplePrice), cfg.priceUnit));
+    setPriceEdited(false);
+    setPriceResetNotice(null);
+  };
+
+  const sharedPriceState: SharedPriceState = {
+    priceRaw,
+    priceUnit,
+    basePricePerLitre,
+    priceEdited,
+    priceResetNotice,
+    onPriceRawChange: handlePriceRawChange,
+    onPriceUnitChange: handlePriceUnitChange,
+    onResetPrice: handleResetPriceToExample,
+  };
 
   const handleTabChange = (nextTab: FuelCostTabId) => {
     setActiveTab(nextTab);
@@ -160,11 +244,7 @@ export function FuelCostCalculatorShell() {
                 label="Currency"
                 hideLabel
                 value={currency}
-                onChange={(e) => {
-                  setCurrency(e.target.value as CurrencyCode);
-                  setUserChangedCurrency(true);
-                  setCurrencyChangeSeq((s) => s + 1);
-                }}
+                onChange={(e) => handleCurrencyChange(e.target.value as CurrencyCode)}
                 options={CURRENCY_OPTIONS}
                 className="min-w-[120px]"
               />
@@ -185,11 +265,10 @@ export function FuelCostCalculatorShell() {
             {activeTab === "drive" ? (
               <DriveCostTab
                 currency={currency}
-                currencyChangeSeq={currencyChangeSeq}
                 locale={localeDefaults.locale}
                 defaultDistanceUnit={localeDefaults.distanceUnit}
-                defaultVolumeUnit={localeDefaults.volumeUnit}
                 defaultEconomyUnit={localeDefaults.economyUnit}
+                priceState={sharedPriceState}
                 initialHash={initialHash?.tab === "drive" ? initialHash : null}
                 onToast={setToastMsg}
                 onLiveSummary={setLiveSummary}
@@ -199,11 +278,10 @@ export function FuelCostCalculatorShell() {
             {activeTab === "budget" ? (
               <GasBudgetTab
                 currency={currency}
-                currencyChangeSeq={currencyChangeSeq}
                 locale={localeDefaults.locale}
                 defaultDistanceUnit={localeDefaults.distanceUnit}
-                defaultVolumeUnit={localeDefaults.volumeUnit}
                 defaultEconomyUnit={localeDefaults.economyUnit}
+                priceState={sharedPriceState}
                 initialHash={initialHash?.tab === "budget" ? initialHash : null}
                 onToast={setToastMsg}
                 onLiveSummary={setLiveSummary}
@@ -213,11 +291,11 @@ export function FuelCostCalculatorShell() {
             {activeTab === "fillup" ? (
               <FillUpCostTab
                 currency={currency}
-                currencyChangeSeq={currencyChangeSeq}
                 locale={localeDefaults.locale}
                 defaultDistanceUnit={localeDefaults.distanceUnit}
                 defaultVolumeUnit={localeDefaults.volumeUnit}
                 defaultEconomyUnit={localeDefaults.economyUnit}
+                priceState={sharedPriceState}
                 initialHash={initialHash?.tab === "fillup" ? initialHash : null}
                 onToast={setToastMsg}
                 onLiveSummary={setLiveSummary}

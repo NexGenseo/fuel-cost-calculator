@@ -37,12 +37,21 @@ export type ParseResult =
 
 const MAX_SAFE_INPUT = 1_000_000_000;
 
-export function normalizeNumericString(raw: string | number): string {
+export type CommaMode = "thousands" | "decimal";
+
+export function normalizeNumericString(
+  raw: string | number,
+  commaMode: CommaMode = "thousands",
+): string {
   if (typeof raw === "number") {
     return Number.isFinite(raw) ? String(raw) : "";
   }
   const trimmed = raw.trim().replace(/\s+/g, "");
-  // Strip English thousands separators such as "1,000", "5,000", or "1,234.56"
+  if (commaMode === "decimal") {
+    // In price & economy fields, treat a comma as a decimal separator (e.g. "1,659" -> "1.659")
+    return trimmed.replace(",", ".").replace(/,/g, "");
+  }
+  // In distance & budget fields, strip English thousands separators ("1,000", "5,000", "1,234.56")
   if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(trimmed)) {
     return trimmed.replace(/,/g, "");
   }
@@ -53,8 +62,12 @@ export function normalizeNumericString(raw: string | number): string {
   return trimmed.replace(/,/g, "");
 }
 
-export function parseNonNegativeNumber(raw: string | number, label = "Value"): ParseResult {
-  const normalized = normalizeNumericString(raw);
+export function parseNonNegativeNumber(
+  raw: string | number,
+  label = "Value",
+  commaMode: CommaMode = "thousands",
+): ParseResult {
+  const normalized = normalizeNumericString(raw, commaMode);
   if (!normalized) {
     return { ok: false, error: `${label} is required.` };
   }
@@ -71,8 +84,12 @@ export function parseNonNegativeNumber(raw: string | number, label = "Value"): P
   return { ok: true, value: num };
 }
 
-export function parsePositiveNumber(raw: string | number, label = "Value"): ParseResult {
-  const normalized = normalizeNumericString(raw);
+export function parsePositiveNumber(
+  raw: string | number,
+  label = "Value",
+  commaMode: CommaMode = "thousands",
+): ParseResult {
+  const normalized = normalizeNumericString(raw, commaMode);
   if (!normalized) {
     return { ok: false, error: `${label} is required.` };
   }
@@ -92,11 +109,12 @@ export function parsePositiveNumber(raw: string | number, label = "Value"): Pars
 export function parseOptionalPositiveNumber(
   raw: string | number | undefined,
   label = "Value",
+  commaMode: CommaMode = "thousands",
 ): { ok: true; value: number | null } | { ok: false; error: string } {
   if (raw === undefined) return { ok: true, value: null };
-  const normalized = normalizeNumericString(raw);
+  const normalized = normalizeNumericString(raw, commaMode);
   if (!normalized) return { ok: true, value: null };
-  const parsed = parsePositiveNumber(normalized, label);
+  const parsed = parsePositiveNumber(normalized, label, commaMode);
   return parsed.ok ? { ok: true, value: parsed.value } : parsed;
 }
 

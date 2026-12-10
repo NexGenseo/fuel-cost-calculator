@@ -1,12 +1,13 @@
 import * as React from "react";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, AlertTriangle } from "lucide-react";
 
 export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size"> {
   label: string;
   id: string;
   unitSuffix?: string;
   error?: string;
-  hint?: string;
+  warning?: string;
+  hint?: React.ReactNode;
   hideLabel?: boolean;
   labelRight?: React.ReactNode;
   variant?: "default" | "cost";
@@ -19,6 +20,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
       id,
       unitSuffix,
       error,
+      warning,
       hint,
       hideLabel = false,
       labelRight,
@@ -29,8 +31,9 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     ref,
   ) => {
     const errorId = error ? `${id}-error` : undefined;
+    const warningId = !error && warning ? `${id}-warning` : undefined;
     const hintId = hint ? `${id}-hint` : undefined;
-    const describedBy = [errorId, hintId].filter(Boolean).join(" ") || undefined;
+    const describedBy = [errorId, warningId, hintId].filter(Boolean).join(" ") || undefined;
 
     if (variant === "cost") {
       return (
@@ -74,11 +77,24 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
               <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>{error}</span>
             </p>
-          ) : hint ? (
-            <p id={hintId} className="text-[13px] text-[var(--calc-muted)]">
-              {hint}
-            </p>
-          ) : null}
+          ) : (
+            <>
+              {warning ? (
+                <p
+                  id={warningId}
+                  className="flex items-center gap-1.5 text-[13px] font-medium text-[var(--guide-rust)]"
+                >
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{warning}</span>
+                </p>
+              ) : null}
+              {hint ? (
+                <div id={hintId} className="text-[13px] text-[var(--calc-muted)]">
+                  {hint}
+                </div>
+              ) : null}
+            </>
+          )}
         </div>
       );
     }

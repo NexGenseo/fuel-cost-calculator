@@ -12,30 +12,31 @@ import {
   VOLUME_UNIT_LABELS,
   VolumeUnit,
   calculateFillupCost,
-  convertEconomy,
   formatCurrency,
+  formatEconomyForUnit,
   formatNumber,
-  fromLitres,
+  formatVolumeForUnit,
+  getEconomyPlausibilityWarning,
   parseNonNegativeNumber,
   parseOptionalPositiveNumber,
   parsePositiveNumber,
-  priceToPerLitre,
+  toLPer100km,
   toLitres,
 } from "@/lib/calc";
 import { Button, Input, SegmentedControl } from "@/components/ui";
 import { CostHashState, encodeCostHash } from "./costTypes";
-import type { LiveSummary } from "./DriveCostTab";
+import type { LiveSummary, SharedPriceState } from "./DriveCostTab";
 import { ResultActions } from "./ResultActions";
 import { ECONOMY_OPTIONS, VOLUME_OPTIONS } from "./types";
 import { useDebouncedValue } from "./useDebouncedValue";
 
 export interface FillUpCostTabProps {
   currency: CurrencyCode;
-  currencyChangeSeq: number;
   locale: string;
   defaultDistanceUnit: DistanceUnit;
   defaultVolumeUnit: VolumeUnit;
   defaultEconomyUnit: EconomyUnit;
+  priceState: SharedPriceState;
   initialHash: CostHashState | null;
   onToast: (msg: string) => void;
   onLiveSummary?: (summary: LiveSummary | null) => void;
@@ -51,26 +52,17 @@ const TANK_LEVEL_OPTIONS: ReadonlyArray<{ value: TankLevelKey; label: string }> 
 
 export function FillUpCostTab({
   currency,
-  currencyChangeSeq,
   locale,
   defaultDistanceUnit,
   defaultVolumeUnit,
   defaultEconomyUnit,
+  priceState,
   initialHash,
   onToast,
   onLiveSummary,
   resultRef,
 }: FillUpCostTabProps) {
-  const curCfg = CURRENCY_CONFIG[currency];
   const defaultTank = defaultVolumeUnit === "L" ? "50" : "12";
-  const defaultPrice =
-    curCfg.priceUnit === defaultVolumeUnit
-      ? curCfg.examplePrice
-      : defaultVolumeUnit === "L"
-        ? "1.80"
-        : defaultVolumeUnit === "gal_uk"
-          ? "6.50"
-          : "3.60";
   const defaultEcon =
     defaultEconomyUnit === "mpg_us"
       ? "32"
@@ -80,75 +72,96 @@ export function FillUpCostTab({
           ? "13.5"
           : "7.4";
 
-  const [tankRaw, setTankRaw] = React.useState(initialHash?.t ?? defaultTank);
-  const [tankUnit, setTankUnit] = React.useState<VolumeUnit>(initialHash?.tu ?? defaultVolumeUnit);
+  const initTankUnit = initialHash?.tu ?? defaultVolumeUnit;
+  const initTankRaw = initialHash?.t ?? defaultTank;
+  const initEconUnit = initialHash?.eu ?? defaultEconomyUnit;
+  const initEconRaw = initialHash?.e ?? defaultEcon;
+
+  const [tankRaw, setTankRaw] = React.useState(initTankRaw);
+  const [tankUnit, setTankUnit] = React.useState<VolumeUnit>(initTankUnit);
+  const [baseTankLitres, setBaseTankLitres] = React.useState(() => {
+    const p = parsePositiveNumber(initTankRaw, "Tank size", "thousands");
+    return p.ok ? toLitres(p.value, initTankUnit) : toLitres(12, "gal_us");
+  });
+
   const [fuelLeft, setFuelLeft] = React.useState<TankLevelKey>(initialHash?.fl ?? "half");
-  const [priceRaw, setPriceRaw] = React.useState(initialHash?.p ?? defaultPrice);
-  const [priceUnit, setPriceUnit] = React.useState<VolumeUnit>(
-    initialHash?.pu ?? defaultVolumeUnit,
-  );
-  const [economyRaw, setEconomyRaw] = React.useState(initialHash?.e ?? defaultEcon);
-  const [economyUnit, setEconomyUnit] = React.useState<EconomyUnit>(
-    initialHash?.eu ?? defaultEconomyUnit,
-  );
+
+  const [economyRaw, setEconomyRaw] = React.useState(initEconRaw);
+  const [economyUnit, setEconomyUnit] = React.useState<EconomyUnit>(initEconUnit);
+  const [baseLPer100km, setBaseLPer100km] = React.useState(() => {
+    const p = parsePositiveNumber(initEconRaw, "Fuel economy", "decimal");
+    return p.ok ? toLPer100km(p.value, initEconUnit) : toLPer100km(32, "mpg_us");
+  });
+
   const [userEdited, setUserEdited] = React.useState(Boolean(initialHash?.t));
-  const handledCurrencySeq = React.useRef(currencyChangeSeq);
 
   React.useEffect(() => {
     if (!userEdited) {
-      const cfg = CURRENCY_CONFIG[currency];
-      setTankRaw(defaultVolumeUnit === "L" ? "50" : "12");
-      setTankUnit(defaultVolumeUnit);
-      setPriceRaw(
-        cfg.priceUnit === defaultVolumeUnit
-          ? cfg.examplePrice
-          : defaultVolumeUnit === "L"
-            ? "1.80"
-            : defaultVolumeUnit === "gal_uk"
-              ? "6.50"
-              : "3.60",
-      );
-      setPriceUnit(defaultVolumeUnit);
-      setEconomyRaw(
+      const tank = defaultVolumeUnit === "L" ? "50" : "12";
+      const econ =
         defaultEconomyUnit === "mpg_us"
           ? "32"
           : defaultEconomyUnit === "mpg_uk"
             ? "38.4"
             : defaultEconomyUnit === "km_per_l"
               ? "13.5"
-              : "7.4",
-      );
+              : "7.4";
+      setTankRaw(tank);
+      setTankUnit(defaultVolumeUnit);
+      setBaseTankLitres(toLitres(Number(tank), defaultVolumeUnit));
+      setEconomyRaw(econ);
       setEconomyUnit(defaultEconomyUnit);
+      setBaseLPer100km(toLPer100km(Number(econ), defaultEconomyUnit));
     }
-  }, [defaultVolumeUnit, defaultEconomyUnit, currency, userEdited]);
+  }, [defaultVolumeUnit, defaultEconomyUnit, userEdited]);
 
-  React.useEffect(() => {
-    if (currencyChangeSeq > handledCurrencySeq.current) {
-      handledCurrencySeq.current = currencyChangeSeq;
-      const cfg = CURRENCY_CONFIG[currency];
-      setPriceRaw(cfg.examplePrice);
-      setPriceUnit(cfg.priceUnit);
-      setUserEdited(true);
-    }
-  }, [currency, currencyChangeSeq]);
+  const {
+    priceRaw,
+    priceUnit,
+    basePricePerLitre,
+    priceEdited,
+    priceResetNotice,
+    onPriceRawChange,
+    onPriceUnitChange,
+    onResetPrice,
+  } = priceState;
 
   const debounced = useDebouncedValue(
-    { tankRaw, tankUnit, fuelLeft, priceRaw, priceUnit, economyRaw, economyUnit },
+    {
+      tankRaw,
+      tankUnit,
+      fuelLeft,
+      priceRaw,
+      priceUnit,
+      basePricePerLitre,
+      economyRaw,
+      economyUnit,
+    },
     120,
   );
 
-  const parsedTank = parsePositiveNumber(debounced.tankRaw, "Tank size");
-  const parsedPrice = parseNonNegativeNumber(debounced.priceRaw, "Fuel price");
-  const parsedEconomy = parseOptionalPositiveNumber(debounced.economyRaw, "Fuel economy");
+  const parsedTank = parsePositiveNumber(debounced.tankRaw, "Tank size", "thousands");
+  const parsedPrice = parseNonNegativeNumber(debounced.priceRaw, "Fuel price", "decimal");
+  const parsedEconomy = parseOptionalPositiveNumber(
+    debounced.economyRaw,
+    "Fuel economy",
+    "decimal",
+  );
+
+  const economyWarning =
+    parsedEconomy.ok && parsedEconomy.value !== null
+      ? getEconomyPlausibilityWarning(parsedEconomy.value, debounced.economyUnit)
+      : undefined;
 
   const canCompute = parsedTank.ok && parsedPrice.ok && parsedEconomy.ok;
+  const effectivePrice = debounced.basePricePerLitre * toLitres(1, debounced.priceUnit);
 
   const result = canCompute
     ? calculateFillupCost({
         tankSize: parsedTank.value,
         tankUnit: debounced.tankUnit,
         fuelLeft: debounced.fuelLeft,
-        price: parsedPrice.value,
+        price: effectivePrice,
         priceUnit: debounced.priceUnit,
         economy: parsedEconomy.value,
         economyUnit: debounced.economyUnit,
@@ -157,11 +170,11 @@ export function FillUpCostTab({
 
   const liveAnnouncement = useDebouncedValue(
     result
-      ? `Cost to fill up ${formatCurrency(result.costToFill, currency, locale)} for ${formatNumber(
+      ? `Fill-up cost ${formatCurrency(result.costToFill, currency, locale)} for ${formatNumber(
           result.fuelNeededInPriceUnit,
           { decimals: 2, locale },
         )} ${VOLUME_UNIT_LABELS[debounced.priceUnit]}.`
-      : "Enter valid positive numbers to estimate fill-up cost.",
+      : "Enter your numbers to see the cost.",
     450,
   );
 
@@ -172,23 +185,71 @@ export function FillUpCostTab({
       return;
     }
     onLiveSummary({
-      label: "Cost to fill",
+      label: "Cost to fill up",
       primary: formatCurrency(result.costToFill, currency, locale),
       secondary: `${formatNumber(result.fuelNeededInPriceUnit, { decimals: 2, locale })} ${
         VOLUME_UNIT_LABELS[debounced.priceUnit]
       }`,
     });
-  }, [result, currency, locale, debounced.priceUnit, onLiveSummary]);
+  }, [result, debounced.priceUnit, currency, locale, onLiveSummary]);
+
+  const handleTankChange = (raw: string) => {
+    setTankRaw(raw);
+    setUserEdited(true);
+    const parsed = parsePositiveNumber(raw, "Tank size", "thousands");
+    if (parsed.ok) {
+      setBaseTankLitres(toLitres(parsed.value, tankUnit));
+    }
+  };
+
+  const handleTankUnitChange = (nextUnit: VolumeUnit) => {
+    if (nextUnit === tankUnit) return;
+    const parsed = parsePositiveNumber(tankRaw, "Tank size", "thousands");
+    if (parsed.ok) {
+      setTankRaw(formatVolumeForUnit(baseTankLitres, nextUnit));
+    }
+    setTankUnit(nextUnit);
+    setUserEdited(true);
+  };
+
+  const handleEconomyChange = (raw: string) => {
+    setEconomyRaw(raw);
+    setUserEdited(true);
+    const parsed = parsePositiveNumber(raw, "Fuel economy", "decimal");
+    if (parsed.ok) {
+      setBaseLPer100km(toLPer100km(parsed.value, economyUnit));
+    }
+  };
+
+  const handleEconomyUnitChange = (nextUnit: EconomyUnit) => {
+    if (nextUnit === economyUnit) return;
+    const parsed = parsePositiveNumber(economyRaw, "Fuel economy", "decimal");
+    if (parsed.ok) {
+      setEconomyRaw(formatEconomyForUnit(baseLPer100km, nextUnit));
+    }
+    setEconomyUnit(nextUnit);
+    setUserEdited(true);
+  };
 
   const handleReset = () => {
-    setTankRaw(defaultTank);
+    const tank = defaultVolumeUnit === "L" ? "50" : "12";
+    const econ =
+      defaultEconomyUnit === "mpg_us"
+        ? "32"
+        : defaultEconomyUnit === "mpg_uk"
+          ? "38.4"
+          : defaultEconomyUnit === "km_per_l"
+            ? "13.5"
+            : "7.4";
+    setTankRaw(tank);
     setTankUnit(defaultVolumeUnit);
+    setBaseTankLitres(toLitres(Number(tank), defaultVolumeUnit));
     setFuelLeft("half");
-    setPriceRaw(defaultPrice);
-    setPriceUnit(defaultVolumeUnit);
-    setEconomyRaw(defaultEcon);
+    setEconomyRaw(econ);
     setEconomyUnit(defaultEconomyUnit);
+    setBaseLPer100km(toLPer100km(Number(econ), defaultEconomyUnit));
     setUserEdited(false);
+    onResetPrice();
   };
 
   const handleCopyLink = async () => {
@@ -211,7 +272,7 @@ export function FillUpCostTab({
 
   const handleCopySummary = async () => {
     if (!result) return;
-    const summary = `Fill-Up Cost (${TANK_LEVEL_LABELS[debounced.fuelLeft]} left): ${formatCurrency(
+    const summary = `Fill-Up Cost (${TANK_LEVEL_LABELS[debounced.fuelLeft]}): ${formatCurrency(
       result.costToFill,
       currency,
       locale,
@@ -230,50 +291,33 @@ export function FillUpCostTab({
           decimals: 2,
           locale,
         })} ${VOLUME_UNIT_LABELS[debounced.priceUnit]} x ${formatCurrency(
-          parsedPrice.value,
+          effectivePrice,
           currency,
           locale,
         )} = ${formatCurrency(result.costToFill, currency, locale)}`
       : "";
 
   const preferMiles = defaultDistanceUnit === "mi";
-
-  const handleTankUnitChange = (nextUnit: VolumeUnit) => {
-    if (nextUnit === tankUnit) return;
-    const parsed = parsePositiveNumber(tankRaw, "Tank size");
-    if (parsed.ok) {
-      const converted = fromLitres(toLitres(parsed.value, tankUnit), nextUnit);
-      setTankRaw(Number(converted.toFixed(1)).toString());
-    }
-    setTankUnit(nextUnit);
-    setUserEdited(true);
-  };
-
-  const handlePriceUnitChange = (nextUnit: VolumeUnit) => {
-    if (nextUnit === priceUnit) return;
-    const parsed = parseNonNegativeNumber(priceRaw, "Fuel price");
-    if (parsed.ok) {
-      const converted = priceToPerLitre(parsed.value, priceUnit) * toLitres(1, nextUnit);
-      setPriceRaw(converted.toFixed(2));
-    }
-    setPriceUnit(nextUnit);
-    setUserEdited(true);
-  };
-
-  const handleEconomyUnitChange = (nextUnit: EconomyUnit) => {
-    if (nextUnit === economyUnit) return;
-    const parsed = parsePositiveNumber(economyRaw, "Fuel economy");
-    if (parsed.ok) {
-      const converted = convertEconomy(parsed.value, economyUnit, nextUnit);
-      setEconomyRaw(Number(converted.toFixed(2)).toString());
-    }
-    setEconomyUnit(nextUnit);
-    setUserEdited(true);
-  };
-
-  const priceHint = `Example price (${formatCurrency(Number(curCfg.examplePrice), currency, locale)}/${
-    VOLUME_UNIT_LABELS[curCfg.priceUnit]
-  }). Enter what you pay.`;
+  const curCfg = CURRENCY_CONFIG[currency];
+  const priceHint = priceResetNotice ? (
+    <span className="font-medium text-[var(--guide-rust)]">{priceResetNotice}</span>
+  ) : priceEdited ? (
+    <span className="inline-flex flex-wrap items-center gap-2">
+      <span>Your price</span>
+      <button
+        type="button"
+        onClick={onResetPrice}
+        className="cursor-pointer font-semibold text-[var(--calc-brand-violet)] underline underline-offset-2"
+      >
+        Reset to example
+      </button>
+    </span>
+  ) : (
+    <span>
+      Example price ({formatCurrency(Number(curCfg.examplePrice), currency, locale)}/
+      {VOLUME_UNIT_LABELS[curCfg.priceUnit]}). Enter what you pay.
+    </span>
+  );
 
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-8">
@@ -284,10 +328,7 @@ export function FillUpCostTab({
           label="Tank size"
           inputMode="decimal"
           value={tankRaw}
-          onChange={(e) => {
-            setTankRaw(e.target.value);
-            setUserEdited(true);
-          }}
+          onChange={(e) => handleTankChange(e.target.value)}
           labelRight={
             <SegmentedControl
               variant="cost"
@@ -319,10 +360,7 @@ export function FillUpCostTab({
           label="Fuel price"
           inputMode="decimal"
           value={priceRaw}
-          onChange={(e) => {
-            setPriceRaw(e.target.value);
-            setUserEdited(true);
-          }}
+          onChange={(e) => onPriceRawChange(e.target.value)}
           hint={priceHint}
           labelRight={
             <SegmentedControl
@@ -330,7 +368,7 @@ export function FillUpCostTab({
               ariaLabel="Fuel price unit"
               options={VOLUME_OPTIONS}
               value={priceUnit}
-              onChange={handlePriceUnitChange}
+              onChange={onPriceUnitChange}
             />
           }
           error={!parsedPrice.ok ? parsedPrice.error : undefined}
@@ -342,10 +380,7 @@ export function FillUpCostTab({
           label="Fuel economy (optional)"
           inputMode="decimal"
           value={economyRaw}
-          onChange={(e) => {
-            setEconomyRaw(e.target.value);
-            setUserEdited(true);
-          }}
+          onChange={(e) => handleEconomyChange(e.target.value)}
           labelRight={
             <SegmentedControl
               variant="cost"
@@ -356,6 +391,7 @@ export function FillUpCostTab({
             />
           }
           error={!parsedEconomy.ok ? parsedEconomy.error : undefined}
+          warning={economyWarning}
           placeholder="Optional, e.g. 32"
         />
 
