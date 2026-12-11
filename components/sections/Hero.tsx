@@ -8,7 +8,11 @@ export function Hero() {
       <div className="grid items-center gap-6 md:grid-cols-[1.1fr_0.9fr] md:gap-10">
         <div className="space-y-3">
           <h1 className="font-heading text-[clamp(1.75rem,3.6vw,2.75rem)] font-extrabold leading-[1.12] tracking-tight text-[var(--ink)]">
-            Fuel Consumption Calculator: Find What Your Car Really Uses
+            Fuel Consumption{" "}
+            <span className="text-[var(--accent)] underline decoration-[var(--secondary)] decoration-[3px] underline-offset-[6px]">
+              Calculator
+            </span>
+            : Find What Your Car Really Uses
           </h1>
 
           <p className="max-w-xl text-sm leading-relaxed text-[var(--ink-2)] sm:text-base">

@@ -3,7 +3,7 @@ import { Header } from "@/components/sections/Header";
 import { FuelCostHero } from "@/components/sections/FuelCostHero";
 import { FuelCostCalculatorShell } from "@/components/calculator";
 import { FuelCostGuideSection } from "@/components/sections/FuelCostGuideSection";
-import { FuelCostFaqSection } from "@/components/sections/FuelCostFaqSection";
+import { FUEL_COST_FAQ_ITEMS, FuelCostFaqSection } from "@/components/sections/FuelCostFaqSection";
 import { OldHashRedirect } from "@/components/sections/OldHashRedirect";
 import { Footer } from "@/components/sections/Footer";
 import { ALLOW_INDEXING, SITE_CONFIG, getCanonicalUrl } from "@/lib/seo/site";
@@ -47,8 +47,25 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FUEL_COST_FAQ_ITEMS.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answerText,
+      },
+    })),
+  };
+
   return (
     <div className="min-h-screen overflow-x-clip bg-[var(--paper)] text-[var(--ink)]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
       <OldHashRedirect />
       <Header />
       <main>
