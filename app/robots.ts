@@ -20,7 +20,6 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: "/styleguide",
       },
     ],
     sitemap: `${SITE_CONFIG.url}/sitemap.xml`,
