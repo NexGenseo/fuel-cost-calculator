@@ -1,7 +1,9 @@
 const rawSiteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://fuelmetric.app")
   .trim()
   .replace(/\/+$/, "");
-const rawContactEmail = (process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "").trim();
+const rawContactEmail = (
+  process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "infocodicee@gmail.com"
+).trim();
 
 // Indexing is controlled by NEXT_PUBLIC_ALLOW_INDEXING=true (production)
 // Defaults to false (noindex, nofollow) on staging/preview.
