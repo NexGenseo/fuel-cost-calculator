@@ -8,8 +8,11 @@ export function FuelCostHero() {
       <div className="grid items-center gap-6 md:grid-cols-[1.1fr_0.9fr] md:gap-10">
         {/* Left: Plain H1, hook subtitle, single primary CTA, compact trust line */}
         <div className="space-y-3">
-          <h1 className="font-heading text-[clamp(1.75rem,4vw,3rem)] font-extrabold leading-[1.12] tracking-tight text-[var(--ink)]">
-            Fuel Cost Calculator
+          <h1 className="font-heading text-[clamp(1.9rem,4.2vw,3.1rem)] font-extrabold leading-[1.12] tracking-tight text-[var(--ink)]">
+            Fuel Cost{" "}
+            <span className="text-[var(--accent)] underline decoration-[var(--secondary)] decoration-[3px] underline-offset-[6px]">
+              Calculator
+            </span>
           </h1>
 
           <p className="max-w-xl text-sm leading-relaxed text-[var(--ink-2)] sm:text-base">
