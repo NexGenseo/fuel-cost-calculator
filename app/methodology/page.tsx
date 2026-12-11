@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { LegalPageLayout, LegalSection } from "@/components/sections/LegalPageLayout";
 import { Table } from "@/components/ui";
@@ -105,8 +106,15 @@ export default function MethodologyPage() {
           >
             fueleconomy.gov
           </a>
-          . This site does not publish live fuel prices; any price prefilled in a calculator or
-          shown in a table is an example price only.
+          . This site does not publish live fuel prices; any price prefilled in the{" "}
+          <Link href="/" className="font-semibold text-[var(--accent)] underline">
+            Fuel Cost Calculator
+          </Link>{" "}
+          or shown in a table is an example price only. See our{" "}
+          <Link href="/disclaimer" className="font-semibold text-[var(--accent)] underline">
+            Disclaimer
+          </Link>{" "}
+          for estimate limits.
         </p>
       ),
     },

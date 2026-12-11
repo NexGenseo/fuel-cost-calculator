@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { LegalPageLayout, LegalSection } from "@/components/sections/LegalPageLayout";
 import { ContactEmail } from "@/components/sections/ContactEmail";
@@ -43,10 +44,22 @@ export default function ContactPage() {
       title: "What to write about",
       content: (
         <ul className="list-disc space-y-1.5 ps-5">
-          <li>Corrections to formulas, conversion tables, or explanatory notes.</li>
+          <li>
+            Corrections to formulas, conversion tables, or explanatory notes (see our{" "}
+            <Link href="/editorial-policy" className="font-semibold text-[var(--accent)] underline">
+              Editorial Policy
+            </Link>
+            ).
+          </li>
           <li>Bug reports, display issues on specific phones, or accessibility feedback.</li>
           <li>General suggestions for new fuel calculators or unit options.</li>
-          <li>Privacy questions or data requests.</li>
+          <li>
+            Privacy questions or data requests (see our{" "}
+            <Link href="/privacy-policy" className="font-semibold text-[var(--accent)] underline">
+              Privacy Policy
+            </Link>
+            ).
+          </li>
         </ul>
       ),
     },

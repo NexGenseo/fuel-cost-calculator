@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { LegalPageLayout, LegalSection } from "@/components/sections/LegalPageLayout";
 import { SITE_CONFIG, getCanonicalUrl } from "@/lib/seo/site";
@@ -79,9 +80,17 @@ export default function DisclaimerPage() {
       title: "No warranty or liability",
       content: (
         <p>
-          While the formulas are tested for mathematical accuracy, the site operator (Jeffery)
-          makes no warranty of completeness or suitability for any specific trip or budget and
-          accepts no liability for decisions made from calculator outputs.
+          While the formulas are tested for mathematical accuracy (see our{" "}
+          <Link href="/methodology" className="font-semibold text-[var(--accent)] underline">
+            Methodology
+          </Link>
+          ), the site operator (Jeffery) makes no warranty of completeness or suitability for any
+          specific trip or budget and accepts no liability for decisions made from calculator
+          outputs. Use of the site is also governed by our{" "}
+          <Link href="/terms-of-use" className="font-semibold text-[var(--accent)] underline">
+            Terms of Use
+          </Link>
+          .
         </p>
       ),
     },

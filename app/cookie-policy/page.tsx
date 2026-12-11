@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { LegalPageLayout, LegalSection } from "@/components/sections/LegalPageLayout";
 import { Table } from "@/components/ui";
@@ -83,7 +84,12 @@ export default function CookiePolicyPage() {
           />
           <p>
             The hosting provider that serves this site, or any optional analytics or advertising
-            service enabled later, may set technical or service cookies of its own.
+            service enabled later, may set technical or service cookies of its own. For more details
+            on how data is handled, read the{" "}
+            <Link href="/privacy-policy" className="font-semibold text-[var(--accent)] underline">
+              Privacy Policy
+            </Link>
+            .
           </p>
         </>
       ),

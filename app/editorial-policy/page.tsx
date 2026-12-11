@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { LegalPageLayout, LegalSection } from "@/components/sections/LegalPageLayout";
 import { ContactEmail } from "@/components/sections/ContactEmail";
@@ -71,8 +72,15 @@ export default function EditorialPolicyPage() {
       content: (
         <p>
           If you spot a math discrepancy, unclear wording, or broken table, please report it by
-          email at <ContactEmail />. Verified corrections are applied and reflected in the
-          page&apos;s Last updated date.
+          email at <ContactEmail /> (or via our{" "}
+          <Link href="/contact" className="font-semibold text-[var(--accent)] underline">
+            Contact page
+          </Link>
+          ). Verified corrections are applied to our{" "}
+          <Link href="/methodology" className="font-semibold text-[var(--accent)] underline">
+            Methodology
+          </Link>{" "}
+          and reflected in the page&apos;s Last updated date.
         </p>
       ),
     },
