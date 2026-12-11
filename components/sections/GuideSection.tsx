@@ -1,133 +1,411 @@
+"use client";
+
+import * as React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { fromLPer100km } from "@/lib/calc";
-import { SITE_CONFIG } from "@/lib/seo/site";
-import { Callout, Card, Table } from "@/components/ui";
+import {
+  GuideCallout,
+  GuideSectionTone,
+  GuideTable,
+  TONE_CSS_VAR,
+} from "@/components/guide/GuidePrimitives";
+import {
+  GuideTocDesktop,
+  GuideTocItem,
+  GuideTocMobile,
+} from "@/components/guide/GuideToc";
 
-const CONVERSION_STEPS = [4, 5, 6, 7, 8, 9, 10, 12, 14, 16];
+const FORMULA_UNITS_TABLE = [
+  { unit: "L/100km", formula: "litres ÷ km × 100", better: "Lower" },
+  { unit: "km/L", formula: "km ÷ litres", better: "Higher" },
+  { unit: "MPG (US)", formula: "miles ÷ US gallons", better: "Higher" },
+  { unit: "MPG (UK)", formula: "miles ÷ UK gallons", better: "Higher" },
+] as const;
+
+const CONVERSION_TABLE = [
+  { l100: "5", mpgUs: "47.0", mpgUk: "56.5", kml: "20.0" },
+  { l100: "6", mpgUs: "39.2", mpgUk: "47.1", kml: "16.7" },
+  { l100: "7", mpgUs: "33.6", mpgUk: "40.4", kml: "14.3" },
+  { l100: "8", mpgUs: "29.4", mpgUk: "35.3", kml: "12.5" },
+  { l100: "10", mpgUs: "23.5", mpgUk: "28.2", kml: "10.0" },
+  { l100: "12", mpgUs: "19.6", mpgUk: "23.5", kml: "8.3" },
+] as const;
+
+const VEHICLE_BENCHMARKS_TABLE = [
+  { type: "Hybrid car", l100: "4–5.5", mpgUs: "43–59" },
+  { type: "Small car", l100: "5–6.5", mpgUs: "36–47" },
+  { type: "Family sedan or wagon", l100: "6.5–8.5", mpgUs: "28–36" },
+  { type: "SUV or crossover", l100: "8–11", mpgUs: "21–29" },
+  { type: "Pickup or large SUV", l100: "10–15", mpgUs: "16–24" },
+] as const;
+
+const FACTORS_TABLE = [
+  {
+    factor: "Speeding, hard acceleration and braking",
+    effect: "Lower by 15% to 30% at highway speeds and 10% to 40% in stop-and-go traffic",
+  },
+  {
+    factor: "Rooftop cargo box",
+    effect: "Lower by 2% to 8% in the city and 6% to 17% on the highway",
+  },
+  {
+    factor: "Extra weight",
+    effect: "Lower by about 1% for every 45 kg (100 lb)",
+  },
+  {
+    factor: "Tyre pressure",
+    effect: "Correct pressure improves mileage by 0.6% on average, up to 3%",
+  },
+  {
+    factor: "Idling",
+    effect: "Burns about 1 to 2 litres an hour",
+  },
+] as const;
+
+const TOC_ITEMS: ReadonlyArray<GuideTocItem> = [
+  { id: "how-it-works", label: "How it works", tone: "violet" },
+  { id: "converting-units", label: "Converting between units", tone: "violet" },
+  { id: "full-tank-method", label: "Measure real consumption", tone: "teal" },
+  { id: "benchmarks", label: "Good, average or high?", tone: "teal" },
+  { id: "what-changes", label: "What changes consumption", tone: "rust" },
+  { id: "official-vs-real", label: "Official vs real-world", tone: "rust" },
+  { id: "limits-sources", label: "Limits & sources", tone: "green" },
+];
+
+function SectionH2({
+  id,
+  tone,
+  children,
+}: {
+  id?: string;
+  tone: GuideSectionTone;
+  children: React.ReactNode;
+}) {
+  const color = TONE_CSS_VAR[tone];
+  return (
+    <div id={id} className="scroll-mt-16 pt-[56px] sm:pt-[72px]">
+      <div className="mb-4 h-[3px] w-full" style={{ backgroundColor: color }} aria-hidden="true" />
+      <h2
+        className="guide-heading mb-4 text-[28px] font-bold leading-[1.2] tracking-[-0.015em] sm:text-[32px]"
+        style={{ color }}
+      >
+        {children}
+      </h2>
+    </div>
+  );
+}
 
 export function GuideSection() {
-  const conversionRows = CONVERSION_STEPS.map((l100) => ({
-    l100,
-    kml: fromLPer100km(l100, "km_per_l"),
-    mpgUs: fromLPer100km(l100, "mpg_us"),
-    mpgUk: fromLPer100km(l100, "mpg_uk"),
-  }));
-
   return (
-    <section id="guide" className="border-t border-[var(--line)] bg-[var(--surface)] py-14 sm:py-16">
-      <div className="container-app space-y-12">
-        <div className="reading-col space-y-3">
-          <h2 className="font-heading text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
-            How Fuel Consumption Is Calculated
-          </h2>
-          <p className="text-[var(--ink-2)]">
-            Fuel consumption measures how much fuel a vehicle uses over a fixed distance (such as{" "}
-            <strong>L/100km</strong>, where lower is better), while fuel economy measures how far
-            it travels per unit of fuel (such as <strong>km/L</strong> or <strong>MPG</strong>,
-            where higher is better).
-          </p>
-        </div>
-
-        {/* 4 Formula Cards */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Card>
-            <div className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--accent)]">
-              L/100km
+    <section
+      id="guide"
+      className="guide-root scroll-mt-16 border-t border-[var(--guide-border)] bg-[var(--guide-bg)] py-14 sm:py-16"
+    >
+      <div className="container-app grid gap-10 lg:grid-cols-[minmax(0,44rem)_260px] lg:justify-between lg:gap-12">
+        <article className="min-w-0">
+          {/* Intro */}
+          <div>
+            <p className="font-heading text-[14px] font-semibold text-[var(--guide-muted)]">
+              Guide and reference · Updated December 2026
+            </p>
+            <div className="guide-prose mt-4 space-y-5">
+              <p>
+                Two cars drive the same 500 km. One burns 30 litres. The other burns 45. That is 6
+                against 9 L/100km, a 50% gap that neither driver sees until they measure it. A fuel
+                consumption calculator turns the distance you drove and the fuel you used into
+                L/100km, km/L and MPG, so you know where your car stands.
+              </p>
+              <p>
+                Enter the distance and the fuel it took to refill. The result shows in every common
+                unit at once. Use km or miles, litres or gallons.
+              </p>
             </div>
-            <p className="mt-2 font-mono text-sm font-bold text-[var(--ink)]">
-              (Litres ÷ km) × 100
-            </p>
-            <p className="mt-1.5 text-xs text-[var(--muted)]">
-              Example: 41.6 L ÷ 520 km × 100 = <strong>8.00 L/100km</strong>
-            </p>
-          </Card>
 
-          <Card>
-            <div className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--accent)]">
-              km/L
-            </div>
-            <p className="mt-2 font-mono text-sm font-bold text-[var(--ink)]">km ÷ Litres</p>
-            <p className="mt-1.5 text-xs text-[var(--muted)]">
-              Example: 520 km ÷ 41.6 L = <strong>12.50 km/L</strong>
-            </p>
-          </Card>
+            <GuideCallout variant="privacy" title="Your data stays with you">
+              This tool runs in your browser. Nothing you enter is sent or stored, and the page
+              loads over HTTPS.
+            </GuideCallout>
 
-          <Card>
-            <div className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--accent)]">
-              MPG (US)
-            </div>
-            <p className="mt-2 font-mono text-sm font-bold text-[var(--ink)]">235.215 ÷ L/100km</p>
-            <p className="mt-1.5 text-xs text-[var(--muted)]">
-              Example: 235.215 ÷ 8.0 = <strong>29.4 MPG (US)</strong>
-            </p>
-          </Card>
-
-          <Card>
-            <div className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--accent)]">
-              MPG (UK)
-            </div>
-            <p className="mt-2 font-mono text-sm font-bold text-[var(--ink)]">282.481 ÷ L/100km</p>
-            <p className="mt-1.5 text-xs text-[var(--muted)]">
-              Example: 282.481 ÷ 8.0 = <strong>35.3 MPG (UK)</strong>
-            </p>
-          </Card>
-        </div>
-
-        {/* Quick Conversion Table */}
-        <div className="reading-col space-y-4">
-          <h3 className="font-heading text-xl font-bold text-[var(--ink)]">
-            Quick Conversion Table
-          </h3>
-          <Table
-            caption="Quick fuel consumption conversions between L/100km, km/L, MPG US, and MPG UK"
-            getRowKey={(r) => String(r.l100)}
-            columns={[
-              { key: "l100", header: "L/100km", render: (r) => r.l100.toFixed(1) },
-              { key: "kml", header: "km/L", render: (r) => r.kml.toFixed(2) },
-              { key: "mpgUs", header: "MPG (US)", render: (r) => r.mpgUs.toFixed(1) },
-              { key: "mpgUk", header: "MPG (UK)", render: (r) => r.mpgUk.toFixed(1) },
-            ]}
-            rows={conversionRows}
-          />
-        </div>
-
-        {/* Full-tank method & Methodology */}
-        <div className="grid gap-6 lg:grid-cols-2">
-          <Callout variant="tip" title="Full-Tank Method (Most Accurate)">
-            Fill your tank until the pump clicks off and reset your trip odometer. On your next
-            fill-up, record the distance driven and the litres or gallons added. Repeat over 2 to 3
-            tanks for a reliable real-world average.
-          </Callout>
-
-          <Callout variant="note" title="Methodology & Constants">
-            Uses 1 mile = 1.609344 km, 1 US gal = 3.78541 L, and 1 UK gal = 4.54609 L. CO₂
-            estimates assume 2.31 kg/L (petrol) and 2.68 kg/L (diesel). Updated{" "}
-            {SITE_CONFIG.lastUpdated}.
-          </Callout>
-        </div>
-
-        {/* Cross-link to Fuel Cost Calculator */}
-        <Card className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-          <div className="space-y-1">
-            <div className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--accent)]">
-              Related Calculator
-            </div>
-            <h3 className="font-heading text-lg font-bold text-[var(--ink)]">
-              Know your fuel economy? Work out what your drive costs.
-            </h3>
-            <p className="text-xs text-[var(--muted)]">
-              Estimate drive cost, see how far your gas budget goes, and calculate fill-up costs.
-            </p>
+            <GuideTocMobile items={TOC_ITEMS} />
           </div>
-          <Link
-            href="/"
-            className="inline-flex shrink-0 items-center gap-2 rounded-[var(--r-pill)] bg-[var(--accent)] px-5 py-2.5 text-sm font-bold text-[var(--accent-ink)] transition hover:bg-[var(--accent-hover)]"
-          >
-            Open Fuel Cost
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </Card>
+
+          {/* How the fuel consumption calculator works */}
+          <div>
+            <SectionH2 id="how-it-works" tone="violet">
+              How the fuel consumption calculator works
+            </SectionH2>
+
+            <GuideCallout variant="quick-answer" title="Quick answer">
+              <strong>fuel consumption in L/100km = litres used ÷ km driven × 100</strong>. A car
+              that burns 45 litres over 600 km uses <strong>7.5 L/100km</strong>. That equals{" "}
+              <strong>13.3 km/L</strong> or <strong>31.4 US MPG</strong>.
+            </GuideCallout>
+
+            <GuideTable
+              caption="Fuel consumption units and formulas"
+              note="In miles: 360 miles on 12 US gallons is 30 MPG, or 7.8 L/100km."
+              tone="violet"
+              columns={[
+                { key: "unit", header: "Unit" },
+                { key: "formula", header: "Formula" },
+                { key: "better", header: "Better when" },
+              ]}
+              rows={FORMULA_UNITS_TABLE}
+            />
+          </div>
+
+          {/* Converting between units */}
+          <div>
+            <SectionH2 id="converting-units" tone="violet">
+              Converting between units
+            </SectionH2>
+            <div className="guide-prose space-y-5">
+              <p>
+                US MPG = 235.215 ÷ L/100km. UK MPG = 282.481 ÷ L/100km. km/L = 100 ÷ L/100km.
+              </p>
+            </div>
+
+            <GuideTable
+              caption="Common fuel consumption unit conversions"
+              tone="violet"
+              columns={[
+                { key: "l100", header: "L/100km" },
+                { key: "mpgUs", header: "MPG (US)", align: "right" },
+                { key: "mpgUk", header: "MPG (UK)", align: "right" },
+                { key: "kml", header: "km/L", align: "right" },
+              ]}
+              rows={CONVERSION_TABLE}
+            />
+
+            <div className="guide-prose space-y-5">
+              <p>
+                A UK gallon (4.546 litres) is larger than a US gallon (3.785 litres), so the same
+                car shows a higher UK MPG.
+              </p>
+              <p>
+                MPG is not linear. Over 10,000 miles, going from 10 to 20 MPG saves 500 gallons.
+                Going from 20 to 30 MPG saves about 167. L/100km avoids this trap, because equal
+                drops always save equal fuel.
+              </p>
+            </div>
+          </div>
+
+          {/* How to measure your real fuel consumption */}
+          <div>
+            <SectionH2 id="full-tank-method" tone="teal">
+              How to measure your real fuel consumption
+            </SectionH2>
+            <div className="guide-prose space-y-5">
+              <p>
+                The full tank method measures consumption from the fuel you actually put in, on
+                roads you actually drive.
+              </p>
+            </div>
+
+            <ol className="my-5 space-y-3 border-l-2 border-[var(--guide-border)] pl-5 font-heading text-[16px] text-[var(--guide-ink)]">
+              <li>
+                <strong>1.</strong> Fill the tank until the pump clicks off the first time. Do not
+                top off. Reset the trip meter.
+              </li>
+              <li>
+                <strong>2.</strong> Drive as you normally do until the tank is at least half empty.
+              </li>
+              <li>
+                <strong>3.</strong> Refill at the same pump and stop at the first click. Note the
+                fuel added and the trip meter reading.
+              </li>
+              <li>
+                <strong>4.</strong> Enter both numbers in the fuel consumption calculator.
+              </li>
+            </ol>
+
+            <div className="guide-prose space-y-5">
+              <p>
+                Log a few tanks, then divide total litres by total km. Three tanks covering 1,807 km
+                on 125.0 litres give 6.92 L/100km. One tank alone can swing by several percent with
+                the city and highway mix.
+              </p>
+              <p>
+                Your car’s trip computer estimates from engine data, not from fuel you added, so
+                check it once against a full tank.
+              </p>
+            </div>
+          </div>
+
+          {/* Is your fuel consumption good, average or high? */}
+          <div>
+            <SectionH2 id="benchmarks" tone="teal">
+              Is your fuel consumption good, average or high?
+            </SectionH2>
+            <div className="guide-prose space-y-5">
+              <p>There is no single good number. Compare your result with cars in the same class.</p>
+            </div>
+
+            <GuideTable
+              caption="Typical fuel consumption by vehicle class"
+              note="These are rounded examples for typical road cars, not ratings for specific models. If your result is above the range for your class, check tyre pressure, load and driving habits first."
+              tone="teal"
+              columns={[
+                { key: "type", header: "Vehicle type" },
+                { key: "l100", header: "L/100km", align: "right" },
+                { key: "mpgUs", header: "MPG (US)", align: "right" },
+              ]}
+              rows={VEHICLE_BENCHMARKS_TABLE}
+            />
+          </div>
+
+          {/* What changes your fuel consumption */}
+          <div>
+            <SectionH2 id="what-changes" tone="rust">
+              What changes your fuel consumption
+            </SectionH2>
+            <div className="guide-prose space-y-5">
+              <p>
+                The U.S. Department of Energy (fueleconomy.gov) lists these effects on fuel
+                economy:
+              </p>
+            </div>
+
+            <GuideTable
+              caption="Factors that change real-world fuel consumption"
+              note="Cold weather, short trips, hills and headwinds also raise consumption."
+              tone="rust"
+              columns={[
+                { key: "factor", header: "Factor" },
+                { key: "effect", header: "Effect" },
+              ]}
+              rows={FACTORS_TABLE}
+            />
+          </div>
+
+          {/* Official figures vs real-world use */}
+          <div>
+            <SectionH2 id="official-vs-real" tone="rust">
+              Official figures vs real-world use
+            </SectionH2>
+            <div className="guide-prose space-y-5">
+              <p>
+                Official figures come from laboratory tests. The EPA publishes US ratings on{" "}
+                <a
+                  href="https://www.fueleconomy.gov/feg/findacar.shtml"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[var(--guide-rust)] underline underline-offset-2"
+                >
+                  fueleconomy.gov
+                </a>
+                , and new cars in Europe and the UK are rated under WLTP.
+              </p>
+              <p>
+                Real driving runs higher. The International Council on Clean Transportation (ICCT)
+                analyzed on-board data from about 8 million European cars registered from 2021 to
+                2023. It found that real-world CO2 emissions of combustion-engine cars ran 19% above
+                official values in 2023 (
+                <a
+                  href="https://theicct.org/publication/real-world-co2-emission-values-vehicles-europe-jun26/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[var(--guide-rust)] underline underline-offset-2"
+                >
+                  ICCT report
+                </a>
+                ). CO2 follows the fuel a car burns, so real fuel use runs above the brochure too.
+              </p>
+              <p>Use the official figure to compare models. Use your measured figure for your own car.</p>
+            </div>
+          </div>
+
+          {/* What this calculator can't do */}
+          <div>
+            <SectionH2 id="limits-sources" tone="rust">
+              What this calculator can’t do
+            </SectionH2>
+            <ul className="my-5 space-y-2.5 font-heading text-[15px] text-[var(--guide-ink)]">
+              <li className="flex items-start gap-2.5">
+                <span
+                  aria-hidden="true"
+                  className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--guide-rust)]"
+                />
+                <span>
+                  It does not read data from your car. Accuracy depends on the distance and fuel
+                  you enter.
+                </span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span
+                  aria-hidden="true"
+                  className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--guide-rust)]"
+                />
+                <span>One tank can mislead. Average several tanks.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span
+                  aria-hidden="true"
+                  className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--guide-rust)]"
+                />
+                <span>
+                  It does not cover electric vehicles. For an EV, divide kWh used by distance and
+                  multiply by 100 to get kWh per 100 km.
+                </span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span
+                  aria-hidden="true"
+                  className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--guide-rust)]"
+                />
+                <span>
+                  Plug-in hybrids need care. The tool counts fuel only, so electricity from the grid
+                  is left out.
+                </span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span
+                  aria-hidden="true"
+                  className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--guide-green)]"
+                />
+                <span>
+                  No data is saved. The tool runs in your browser and stores nothing you enter.
+                </span>
+              </li>
+            </ul>
+          </div>
+
+          {/* Sources and updates */}
+          <div>
+            <SectionH2 tone="green">Sources and updates</SectionH2>
+            <div className="guide-prose space-y-5">
+              <p>
+                The formulas are standard. Conversions use exact factors: 1 US gallon = 3.785411784
+                litres, 1 UK gallon = 4.54609 litres, and 1 mile = 1.609344 km. Driving-effect
+                figures come from fueleconomy.gov (U.S. Department of Energy and EPA). The real-world
+                gap comes from the ICCT. In the UK, the Vehicle Certification Agency publishes
+                official figures for new cars.
+              </p>
+              <p>Last updated December 2026.</p>
+            </div>
+          </div>
+
+          {/* Related calculators */}
+          <div className="my-8 rounded-[6px] border border-[var(--guide-border)] bg-[var(--guide-chrome)] p-5">
+            <h2 className="guide-heading text-[20px] font-bold text-[var(--guide-ink)]">
+              Related calculators
+            </h2>
+            <p className="guide-prose mt-1.5 text-[16px] text-[var(--guide-muted)]">
+              Want to price a drive? Use the fuel cost calculator on the homepage.
+            </p>
+            <div className="mt-4">
+              <Link
+                href="/"
+                className="inline-flex min-h-[40px] items-center gap-1.5 font-heading text-[15px] font-semibold text-[var(--guide-violet)] underline underline-offset-2"
+              >
+                Fuel cost calculator
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </article>
+
+        <GuideTocDesktop items={TOC_ITEMS} />
       </div>
     </section>
   );

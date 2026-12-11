@@ -1,64 +1,94 @@
+import { HelpCircle } from "lucide-react";
 import { Accordion, AccordionItem } from "@/components/ui";
 
-const FAQ_ITEMS: ReadonlyArray<AccordionItem> = [
+export const CONSUMPTION_FAQ_ITEMS: ReadonlyArray<{
+  id: string;
+  question: string;
+  answerText: string;
+}> = [
   {
-    id: "faq-calc",
-    topic: "Formula",
-    question: "How do I calculate fuel consumption manually?",
-    answer:
-      "Divide the fuel you added (in litres) by the distance driven (in kilometres), then multiply by 100 to get L/100km. For MPG, divide miles driven by gallons used.",
+    id: "fc-cons-calc",
+    question: "How do I calculate fuel consumption?",
+    answerText:
+      "Divide the fuel you used by the distance you drove. For L/100km, divide litres by km and multiply by 100. For km/L, divide km by litres. For MPG, divide miles by gallons.",
   },
   {
-    id: "faq-per-km",
-    topic: "Cost",
-    question: "How do I find my fuel cost per km or per mile?",
-    answer:
-      "Enter an optional fuel price in the Fuel Consumption or Trip Cost tab. The calculator multiplies your fuel used by the price and divides by the total distance.",
+    id: "fc-cons-per-km",
+    question: "How do I calculate fuel consumption per km?",
+    answerText:
+      "Divide your L/100km figure by 100. A car that uses 7.5 L/100km burns 0.075 litres per km.",
   },
   {
-    id: "faq-better",
-    topic: "Units",
-    question: "Is a lower or higher number better?",
-    answer:
-      "Lower is better for L/100km because it means less fuel is burned every 100 km. Higher is better for km/L and MPG because you travel farther per litre or gallon.",
+    id: "fc-cons-convert",
+    question: "How do I convert L/100km to MPG?",
+    answerText:
+      "Divide 235.2 by the L/100km figure for US MPG. Divide 282.5 by it for UK MPG. A figure of 7.5 L/100km is 31.4 US MPG or 37.7 UK MPG.",
   },
   {
-    id: "faq-diesel",
-    topic: "Diesel",
-    question: "Does this calculator work for diesel and hybrid vehicles?",
-    answer:
-      "Yes. Distance-over-fuel math is identical for petrol, diesel, and hybrid cars. Diesel cars typically achieve lower L/100km figures on highway trips.",
+    id: "fc-cons-better",
+    question: "Is a lower or higher L/100km better?",
+    answerText:
+      "Lower is better, because the car burns less fuel over the same distance. In km/L and MPG, higher is better.",
   },
   {
-    id: "faq-range",
-    topic: "Range",
-    question: "How far can I drive on a full tank?",
-    answer:
-      "Use the Fuel Range tab with your tank capacity and average economy. As a practical safety margin, plan to refuel around 90% of your maximum estimated range.",
+    id: "fc-cons-good",
+    question: "How many litres per 100 km is good?",
+    answerText:
+      "It depends on the class. Small cars run about 5 to 6.5 L/100km, family sedans 6.5 to 8.5, SUVs 8 to 11, and pickups 10 to 15.",
   },
   {
-    id: "faq-official",
-    topic: "Benchmarks",
-    question: "Why is my real-world consumption higher than the manufacturer rating?",
-    answer:
-      "Official WLTP or EPA tests run in controlled lab cycles. Real-world driving includes cold starts, short trips, traffic stops, AC/heating load, wind, and cargo weight.",
+    id: "fc-cons-higher",
+    question: "Why is my real fuel consumption higher than the official figure?",
+    answerText:
+      "Official figures come from laboratory tests. Traffic, speed, weather, short trips and load add fuel use. The ICCT found that real-world CO2 emissions of European combustion-engine cars ran 19% above official values in 2023.",
+  },
+  {
+    id: "fc-cons-limits",
+    question: "What can’t this fuel consumption calculator do?",
+    answerText:
+      "It does not read data from your car or cover electric vehicles, and one tank can mislead. Average several tanks for a steadier result.",
+  },
+  {
+    id: "fc-cons-official",
+    question: "Where can I check official fuel consumption figures?",
+    answerText:
+      "In the US, use fueleconomy.gov, run by the Department of Energy and the EPA. In Europe, the brochure shows the WLTP figure. In the UK, the Vehicle Certification Agency publishes official figures.",
+  },
+  {
+    id: "fc-cons-privacy",
+    question: "Is my data saved?",
+    answerText:
+      "No. The calculator runs in your browser. Nothing you enter is sent to a server or stored.",
   },
 ];
 
 export function FaqSection() {
-  return (
-    <section id="faq" className="container-app py-14 sm:py-16">
-      <div className="reading-col space-y-6">
-        <div className="space-y-2">
-          <h2 className="font-heading text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
-            Frequently Asked Questions
-          </h2>
-          <p className="text-sm text-[var(--muted)]">
-            Quick answers on formulas, units, diesel, range, and real-world accuracy.
-          </p>
-        </div>
+  const items: ReadonlyArray<AccordionItem> = CONSUMPTION_FAQ_ITEMS.map((item) => ({
+    id: item.id,
+    question: item.question,
+    answer: item.answerText,
+  }));
 
-        <Accordion items={FAQ_ITEMS} defaultOpenId="faq-calc" />
+  return (
+    <section
+      id="faq"
+      className="guide-root scroll-mt-16 border-t border-[var(--guide-border)] bg-[var(--guide-bg)] py-14 sm:py-16"
+    >
+      <div className="container-app">
+        <div className="max-w-[44rem] space-y-6">
+          <div className="space-y-3">
+            <div className="h-[3px] w-full bg-[var(--guide-violet)]" aria-hidden="true" />
+            <h2 className="guide-heading flex items-center gap-2.5 text-[28px] font-bold leading-[1.2] tracking-[-0.015em] text-[var(--guide-ink)] sm:text-[32px]">
+              <HelpCircle
+                className="h-7 w-7 shrink-0 text-[var(--guide-violet)]"
+                aria-hidden="true"
+              />
+              <span>Frequently asked questions</span>
+            </h2>
+          </div>
+
+          <Accordion items={items} defaultOpenId="fc-cons-calc" variant="guide" />
+        </div>
       </div>
     </section>
   );

@@ -56,9 +56,10 @@ export function Header() {
     },
   ];
 
+  const hasLocalSections = pathname === "/" || pathname === "/fuel-consumption-calculator";
   const sectionLinks = [
-    { href: pathname === "/" ? "#guide" : "/#guide", label: "Guide" },
-    { href: pathname === "/" ? "#faq" : "/#faq", label: "FAQ" },
+    { href: hasLocalSections ? "#guide" : "/#guide", label: "Guide" },
+    { href: hasLocalSections ? "#faq" : "/#faq", label: "FAQ" },
   ];
 
   const calcAnchor = pathname === "/" ? "#calculator" : "/#calculator";

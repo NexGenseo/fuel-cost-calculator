@@ -31,12 +31,12 @@ export interface ConsumptionTabProps {
 
 function getDefaultInputs(distanceUnit: DistanceUnit, volumeUnit: VolumeUnit) {
   if (distanceUnit === "mi" && volumeUnit === "gal_us") {
-    return { distance: "320", fuel: "10.9" };
+    return { distance: "360", fuel: "12" };
   }
   if (distanceUnit === "mi" && volumeUnit === "gal_uk") {
-    return { distance: "320", fuel: "9.1" };
+    return { distance: "360", fuel: "10" };
   }
-  return { distance: "520", fuel: "41.6" };
+  return { distance: "600", fuel: "45" };
 }
 
 export function ConsumptionTab({

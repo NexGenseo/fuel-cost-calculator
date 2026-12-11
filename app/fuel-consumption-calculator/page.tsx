@@ -1,24 +1,23 @@
 import type { Metadata } from "next";
 import { Header } from "@/components/sections/Header";
 import { Hero } from "@/components/sections/Hero";
-import { NoticeAndHowItWorks } from "@/components/sections/NoticeAndHowItWorks";
 import { FuelCalculatorShell } from "@/components/calculator";
 import { GuideSection } from "@/components/sections/GuideSection";
-import { FaqSection } from "@/components/sections/FaqSection";
+import { CONSUMPTION_FAQ_ITEMS, FaqSection } from "@/components/sections/FaqSection";
 import { Footer } from "@/components/sections/Footer";
-import { SITE_CONFIG } from "@/lib/seo/site";
+import { ALLOW_INDEXING, SITE_CONFIG, getCanonicalUrl } from "@/lib/seo/site";
 
-const PAGE_URL = `${SITE_CONFIG.url}/fuel-consumption-calculator`;
-const PAGE_TITLE = `Fuel Consumption Calculator: L/100km, km/L, MPG & Range | ${SITE_CONFIG.name}`;
+const PAGE_URL = getCanonicalUrl("/fuel-consumption-calculator");
+const PAGE_TITLE = "Fuel Consumption Calculator 2026: Free L/100km, km/L, MPG";
 const PAGE_DESC =
-  "Free fuel consumption calculator for L/100km, km/L, and MPG. Estimate trip costs, check full-tank range, and compare two vehicles in your browser.";
+  "Enter distance and fuel used to get your real L/100km, km/L and MPG. See if your car’s fuel consumption is good or high. Free, nothing saved.";
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
   description: PAGE_DESC,
   robots: {
-    index: false,
-    follow: false,
+    index: ALLOW_INDEXING,
+    follow: ALLOW_INDEXING,
   },
   alternates: {
     canonical: PAGE_URL,
@@ -27,21 +26,30 @@ export const metadata: Metadata = {
     title: PAGE_TITLE,
     description: PAGE_DESC,
     url: PAGE_URL,
-    siteName: SITE_CONFIG.name,
+    siteName: SITE_CONFIG.siteName,
     type: "website",
+    images: [
+      {
+        url: SITE_CONFIG.ogImage,
+        width: 1200,
+        height: 630,
+        alt: "Fuel Consumption Calculator",
+      },
+    ],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: PAGE_TITLE,
     description: PAGE_DESC,
+    images: [SITE_CONFIG.ogImage],
   },
 };
 
 export default function FuelConsumptionCalculatorPage() {
-  const jsonLd = {
+  const webAppJsonLd = {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    name: `${SITE_CONFIG.name} Fuel Consumption Calculator`,
+    name: "Fuel Consumption Calculator",
     url: PAGE_URL,
     applicationCategory: "UtilitiesApplication",
     operatingSystem: "Any",
@@ -52,16 +60,32 @@ export default function FuelConsumptionCalculatorPage() {
     },
   };
 
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: CONSUMPTION_FAQ_ITEMS.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answerText,
+      },
+    })),
+  };
+
   return (
     <div className="min-h-screen overflow-x-clip bg-[var(--paper)] text-[var(--ink)]">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
       <Header />
       <main>
         <Hero />
-        <NoticeAndHowItWorks />
         <FuelCalculatorShell />
         <GuideSection />
         <FaqSection />
