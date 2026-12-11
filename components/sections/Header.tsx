@@ -3,14 +3,26 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUp, Menu, Moon, Sun, X } from "lucide-react";
+import { ArrowUp, ChevronDown, Menu, Moon, Sun, X } from "lucide-react";
 import { SITE_CONFIG } from "@/lib/seo/site";
+
+const LEGAL_LINKS = [
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
+  { href: "/methodology", label: "Methodology" },
+  { href: "/editorial-policy", label: "Editorial Policy" },
+  { href: "/privacy-policy", label: "Privacy Policy" },
+  { href: "/terms-of-use", label: "Terms of Use" },
+  { href: "/disclaimer", label: "Disclaimer" },
+] as const;
 
 export function Header() {
   const pathname = usePathname();
   const [theme, setTheme] = React.useState<"dark" | "light">("light");
   const [menuOpen, setMenuOpen] = React.useState(false);
+  const [legalOpen, setLegalOpen] = React.useState(false);
   const [pastCalculator, setPastCalculator] = React.useState(false);
+  const legalDropdownRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
     const stored = window.localStorage.getItem("fm-theme");
@@ -40,6 +52,24 @@ export function Header() {
     return () => window.removeEventListener("scroll", checkScroll);
   }, [pathname]);
 
+  React.useEffect(() => {
+    if (!legalOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (legalDropdownRef.current && !legalDropdownRef.current.contains(e.target as Node)) {
+        setLegalOpen(false);
+      }
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLegalOpen(false);
+    };
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [legalOpen]);
+
   const toggleTheme = () => {
     const next = theme === "dark" ? "light" : "dark";
     setTheme(next);
@@ -63,6 +93,7 @@ export function Header() {
     { href: hasLocalSections ? "#faq" : "/#faq", label: "FAQ" },
   ];
 
+  const isLegalActive = LEGAL_LINKS.some((l) => pathname === l.href);
   const calcAnchor = pathname === "/" ? "#calculator" : "/#calculator";
   const focusRingClass =
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]";
@@ -134,6 +165,56 @@ export function Header() {
                 {link.label}
               </a>
             ))}
+
+            {/* Legal & Info dropdown */}
+            <div ref={legalDropdownRef} className="relative">
+              <button
+                type="button"
+                aria-expanded={legalOpen}
+                aria-controls="header-legal-menu"
+                onClick={() => setLegalOpen((o) => !o)}
+                className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1 rounded-[var(--r-pill)] px-3 py-1.5 text-sm font-semibold transition ${focusRingClass} ${
+                  isLegalActive
+                    ? "bg-[var(--accent)] text-[var(--accent-ink)]"
+                    : "text-[var(--ink-2)] hover:bg-[var(--surface-2)] hover:text-[var(--accent)]"
+                }`}
+              >
+                <span>Legal &amp; Info</span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform duration-150 ${legalOpen ? "rotate-180" : ""}`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              {legalOpen ? (
+                <div
+                  id="header-legal-menu"
+                  className="absolute right-0 top-full z-50 mt-2 w-52 rounded-[12px] border border-[var(--line)] bg-[var(--surface)] p-1.5 shadow-[var(--shadow-card)]"
+                >
+                  <ul className="space-y-0.5">
+                    {LEGAL_LINKS.map((item) => {
+                      const active = pathname === item.href;
+                      return (
+                        <li key={item.href}>
+                          <Link
+                            href={item.href}
+                            aria-current={active ? "page" : undefined}
+                            onClick={() => setLegalOpen(false)}
+                            className={`flex min-h-[38px] items-center rounded-[8px] px-3 py-1.5 text-sm font-medium transition ${focusRingClass} ${
+                              active
+                                ? "bg-[var(--accent)] font-semibold text-[var(--accent-ink)]"
+                                : "text-[var(--ink-2)] hover:bg-[var(--surface-2)] hover:text-[var(--accent)]"
+                            }`}
+                          >
+                            {item.label}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ) : null}
+            </div>
           </nav>
 
           {pastCalculator ? (
@@ -181,7 +262,7 @@ export function Header() {
         <nav
           id="mobile-nav-drawer"
           aria-label="Mobile navigation"
-          className="border-t border-[var(--line)] bg-[var(--surface)] px-4 py-3 shadow-[var(--shadow-card)] md:hidden"
+          className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-[var(--line)] bg-[var(--surface)] px-4 py-3 shadow-[var(--shadow-card)] md:hidden"
         >
           <ul className="flex flex-col gap-1">
             {pageLinks.map((link) => (
@@ -226,6 +307,30 @@ export function Header() {
                 </a>
               </li>
             ) : null}
+
+            <li aria-hidden="true" className="my-1 border-t border-[var(--line)]" />
+            <li className="px-4 pt-1 text-xs font-bold uppercase tracking-wider text-[var(--muted)]">
+              Legal &amp; Info
+            </li>
+            {LEGAL_LINKS.map((item) => {
+              const active = pathname === item.href;
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    onClick={() => setMenuOpen(false)}
+                    className={`flex min-h-[44px] items-center rounded-[var(--r-control)] px-4 py-2 text-sm font-medium ${focusRingClass} ${
+                      active
+                        ? "bg-[var(--accent)] font-semibold text-[var(--accent-ink)]"
+                        : "text-[var(--ink-2)] hover:bg-[var(--surface-2)] hover:text-[var(--accent)]"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </nav>
       ) : null}
