@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUp, ChevronDown, Menu, Moon, Sun, X } from "lucide-react";
 import { SITE_CONFIG } from "@/lib/seo/site";
@@ -102,7 +101,8 @@ export function Header() {
     <header className="sticky top-0 z-40 h-16 border-b border-[var(--line)] bg-[var(--surface)]">
       <div className="container-app flex h-16 items-center justify-between gap-2 sm:gap-4">
         {/* Brand */}
-        <Link
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a
           href="/"
           className={`inline-flex min-h-[44px] min-w-0 items-center gap-2 rounded-[var(--r-pill)] px-1.5 py-1 text-[var(--ink)] no-underline transition hover:text-[var(--accent)] ${focusRingClass}`}
         >
@@ -132,13 +132,13 @@ export function Header() {
           <span className="truncate font-heading text-sm font-extrabold tracking-tight sm:text-base">
             {SITE_CONFIG.name}
           </span>
-        </Link>
+        </a>
 
         {/* Desktop Nav + Compact Calculator button + Dark toggle + Mobile Menu button */}
         <div className="flex shrink-0 items-center gap-2">
           <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
             {pageLinks.map((link) => (
-              <Link
+              <a
                 key={link.href}
                 href={link.href}
                 target={link.newTab ? "_blank" : undefined}
@@ -151,7 +151,7 @@ export function Header() {
                 }`}
               >
                 {link.label}
-              </Link>
+              </a>
             ))}
 
             <span aria-hidden="true" className="mx-1.5 h-4 w-px bg-[var(--line)]" />
@@ -196,10 +196,9 @@ export function Header() {
                       const active = pathname === item.href;
                       return (
                         <li key={item.href}>
-                          <Link
+                          <a
                             href={item.href}
                             aria-current={active ? "page" : undefined}
-                            onClick={() => setLegalOpen(false)}
                             className={`flex min-h-[38px] items-center rounded-[8px] px-3 py-1.5 text-sm font-medium transition ${focusRingClass} ${
                               active
                                 ? "bg-[var(--accent)] font-semibold text-[var(--accent-ink)]"
@@ -207,7 +206,7 @@ export function Header() {
                             }`}
                           >
                             {item.label}
-                          </Link>
+                          </a>
                         </li>
                       );
                     })}
@@ -267,12 +266,11 @@ export function Header() {
           <ul className="flex flex-col gap-1">
             {pageLinks.map((link) => (
               <li key={link.href}>
-                <Link
+                <a
                   href={link.href}
                   target={link.newTab ? "_blank" : undefined}
                   rel={link.newTab ? "noopener noreferrer" : undefined}
                   aria-current={link.active ? "page" : undefined}
-                  onClick={() => setMenuOpen(false)}
                   className={`flex min-h-[44px] items-center rounded-[var(--r-pill)] px-4 py-2 text-sm font-semibold ${focusRingClass} ${
                     link.active
                       ? "bg-[var(--accent)] text-[var(--accent-ink)]"
@@ -280,7 +278,7 @@ export function Header() {
                   }`}
                 >
                   {link.label}
-                </Link>
+                </a>
               </li>
             ))}
             <li aria-hidden="true" className="my-1 border-t border-[var(--line)]" />
@@ -316,10 +314,9 @@ export function Header() {
               const active = pathname === item.href;
               return (
                 <li key={item.href}>
-                  <Link
+                  <a
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    onClick={() => setMenuOpen(false)}
                     className={`flex min-h-[44px] items-center rounded-[var(--r-control)] px-4 py-2 text-sm font-medium ${focusRingClass} ${
                       active
                         ? "bg-[var(--accent)] font-semibold text-[var(--accent-ink)]"
@@ -327,7 +324,7 @@ export function Header() {
                     }`}
                   >
                     {item.label}
-                  </Link>
+                  </a>
                 </li>
               );
             })}
