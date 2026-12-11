@@ -48,11 +48,12 @@ export function Header() {
   };
 
   const pageLinks = [
-    { href: "/", label: "Fuel Cost", active: pathname === "/" },
+    { href: "/", label: "Fuel Cost", active: pathname === "/", newTab: false },
     {
       href: "/fuel-consumption-calculator",
       label: "Fuel Consumption",
       active: pathname === "/fuel-consumption-calculator",
+      newTab: true,
     },
   ];
 
@@ -109,6 +110,8 @@ export function Header() {
               <Link
                 key={link.href}
                 href={link.href}
+                target={link.newTab ? "_blank" : undefined}
+                rel={link.newTab ? "noopener noreferrer" : undefined}
                 aria-current={link.active ? "page" : undefined}
                 className={`inline-flex min-h-[38px] items-center rounded-[var(--r-pill)] px-3.5 py-1.5 text-sm font-semibold transition ${focusRingClass} ${
                   link.active
@@ -185,6 +188,8 @@ export function Header() {
               <li key={link.href}>
                 <Link
                   href={link.href}
+                  target={link.newTab ? "_blank" : undefined}
+                  rel={link.newTab ? "noopener noreferrer" : undefined}
                   aria-current={link.active ? "page" : undefined}
                   onClick={() => setMenuOpen(false)}
                   className={`flex min-h-[44px] items-center rounded-[var(--r-pill)] px-4 py-2 text-sm font-semibold ${focusRingClass} ${
