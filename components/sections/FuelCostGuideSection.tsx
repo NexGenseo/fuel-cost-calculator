@@ -6,6 +6,7 @@ import { ArrowRight, Lock } from "lucide-react";
 import {
   FuelPumpReceipt,
   GuideCallout,
+  GuideInfographicFigure,
   GuideSectionTone,
   GuideTable,
   TONE_CSS_VAR,
@@ -252,6 +253,13 @@ export function FuelCostGuideSection() {
             </div>
 
             <FormulaFlowGraphic />
+
+            <GuideInfographicFigure
+              src="/images/infographic-fuel-cost-formula.webp"
+              alt="Infographic showing the fuel cost formula: 300 miles divided by 32 MPG equals 9.375 gallons, multiplied by $3.60 per gallon equals $33.75"
+              caption="Visual summary: divide distance by fuel economy, then multiply by fuel price ($33.75 for 300 miles at 32 MPG and $3.60/gal)."
+              tone="violet"
+            />
 
             {/* Two-row equation block */}
             <div className="my-6 divide-y divide-[var(--guide-border)] rounded-[6px] border border-[var(--guide-border)] bg-[var(--guide-chrome)] px-5 font-heading">
@@ -713,6 +721,13 @@ export function FuelCostGuideSection() {
             </div>
 
             <MpgFactorsGraphic />
+
+            <GuideInfographicFigure
+              src="/images/infographic-mpg-factors.webp"
+              alt="Infographic showing real-world factors that change fuel economy: highway speeding -15% to 40%, rooftop cargo box -2% to 17%, extra cargo weight -1% per 45 kg, engine idling 1 to 2 L/hr, and proper tyre pressure +0.6% to 3%"
+              caption="Real-world fuel economy effects based on U.S. Department of Energy (fueleconomy.gov) data."
+              tone="rust"
+            />
 
             <div className="guide-prose space-y-5">
               <p>

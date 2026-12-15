@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import {
   GuideCallout,
+  GuideInfographicFigure,
   GuideSectionTone,
   GuideTable,
   TONE_CSS_VAR,
@@ -219,6 +220,13 @@ export function GuideSection() {
               </li>
             </ol>
 
+            <GuideInfographicFigure
+              src="/images/infographic-full-tank-method.webp"
+              alt="4-step Full Tank Method infographic: 1. Fill to first click and reset trip, 2. Drive until at least half empty, 3. Refill and record both numbers, 4. Average 3 tanks for accuracy (125.0 L divided by 1,807 km = 6.92 L/100km)"
+              caption="The 4-step full tank method: measure real-world fuel consumption over multiple refills."
+              tone="teal"
+            />
+
             <div className="guide-prose space-y-5">
               <p>
                 Log a few tanks, then divide total litres by total km. Three tanks covering 1,807 km
@@ -275,6 +283,13 @@ export function GuideSection() {
                 { key: "effect", header: "Effect" },
               ]}
               rows={FACTORS_TABLE}
+            />
+
+            <GuideInfographicFigure
+              src="/images/infographic-mpg-factors.webp"
+              alt="Infographic showing real-world factors that change fuel economy: highway speeding -15% to 40%, rooftop cargo box -2% to 17%, extra cargo weight -1% per 45 kg, engine idling 1 to 2 L/hr, and proper tyre pressure +0.6% to 3%"
+              caption="Real-world fuel consumption effects from U.S. Department of Energy (fueleconomy.gov) data."
+              tone="rust"
             />
           </div>
 

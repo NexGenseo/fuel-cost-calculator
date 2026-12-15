@@ -255,3 +255,38 @@ export function GuideCallout({ variant, title, children }: GuideCalloutProps) {
     </aside>
   );
 }
+
+export interface GuideInfographicFigureProps {
+  src: string;
+  alt: string;
+  caption: string;
+  tone: GuideSectionTone;
+}
+
+export function GuideInfographicFigure({
+  src,
+  alt,
+  caption,
+  tone,
+}: GuideInfographicFigureProps) {
+  const toneColor = TONE_CSS_VAR[tone];
+
+  return (
+    <figure className="my-7 overflow-hidden rounded-[10px] border border-[var(--guide-border)] bg-[#ffffff] shadow-[0_2px_10px_rgba(20,24,31,0.04)]">
+      <div className="h-[3px] w-full" style={{ backgroundColor: toneColor }} aria-hidden="true" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt={alt}
+        width={1280}
+        height={720}
+        loading="lazy"
+        decoding="async"
+        className="block aspect-[16/9] h-auto w-full bg-[#ffffff] object-contain"
+      />
+      <figcaption className="border-t border-[var(--guide-border)] bg-[var(--guide-chrome)] px-4 py-2.5 font-heading text-[13px] font-medium text-[var(--guide-muted)]">
+        {caption}
+      </figcaption>
+    </figure>
+  );
+}
